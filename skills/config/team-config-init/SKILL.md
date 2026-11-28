@@ -64,6 +64,8 @@ triggers:
 python3 {skill_dir}/scripts/init_team_config.py --language zh-CN --json
 ```
 
+目标项目位于 Git 工作树时，初始化计划同时检查项目的 `.gitignore`。若仓库已有规则尚未忽略整个目录，执行时先在目标项目的 `.gitignore` 末尾追加 `/team-spec/`，再写配置。重复执行也可补齐已有项目缺少的规则。非 Git 项目跳过此步骤。Git 已跟踪的文件继续保留在索引中。
+
 用户单独要求初始化或全面检查时：
 
 ```sh

@@ -93,13 +93,9 @@ team-tech-debt-analyze
 
 ### 代码库理解与说明
 
-```text
-team-codebase-onboarding
-  -> team-codebase-walk
-  -> team-codebase-brief
-```
+使用 `team-codebase-report` 为工程师生成 `design/engineering.html`，从真实输入追到实现分支、架构取舍与验证结果。后续可围绕原报告继续走读源码。
 
-`team-codebase-readme` 是并列能力：它直接基于项目事实创建、审阅或优化项目 README，不依赖 onboarding 产物。
+`team-codebase-readme` 独立维护项目 README。
 
 Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方式、失败记忆或 Codex 运行约束不清晰时，再按需使用。
 
@@ -125,9 +121,7 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 
 从代码和仓库事实中提取可追溯知识，并转化为开发者、业务或项目访问者需要的说明。
 
-- `team-codebase-onboarding`：默认生成代码库功能清单、架构说明、模块地图和 AI 接手知识库；用户明确要求时可额外导出 `docs/` 文档集。
-- `team-codebase-walk`：基于 onboarding 产物和源码进行功能走读、问答、证据追踪和学习路径沉淀。
-- `team-codebase-brief`：把代码库事实转化为面向业务、产品和管理者的能力说明、场景材料和影响分析。
+- `team-codebase-report`：生成有源码依据的单页分析报告，核对文档偏差、模块边界并提出架构层优化建议。
 - `team-codebase-readme`：为团队自有项目创建、审阅和优化准确、易扫描的 README。
 
 ### 交付执行
@@ -190,10 +184,7 @@ team-spec/
 │       ├── DELIVERY.md                     # 可选：分支、远端 Issue 和 PR/MR
 │       ├── design/
 │       │   ├── functional-design.md        # 按需创建
-│       │   ├── codebase-onboarding/        # 代码库接手知识库
-│       │   └── codebase-walk/              # 代码库走读记录
-│       ├── brief/
-│       │   └── codebase-brief/             # 面向干系人的能力材料
+│       │   └── report.html                 # 代码库分析报告
 │       ├── tech-debt/
 │       │   └── analysis.md                 # 技术债分析报告
 │       └── STATUS.md                       # 可选：工作区生命周期
@@ -210,7 +201,7 @@ team-spec/
 - `team-spec-refine` 可以继承同一 slug 下的 `concept/whitepaper.md`。
 - `team-spec-to-prd` 读取已细化规格和评审报告。
 - `team-prd-to-tasks` 以 `prd/prd.md` 为主输入，并参考全局语境、产品决策、规格语境和评审报告。
-- `team-codebase-walk` 读取 `design/codebase-onboarding/`，并把走读记录写入 `design/codebase-walk/`。
+- 围绕 `design/engineering.html` 的走读默认在对话中完成，要求沉淀时更新对应章节。
 
 开发和远端交付统一使用与 slug 同名的分支。进入开发时，未暂存的 `team-spec/` 变化可以保留；切分支仍受文件覆盖保护。产品需求交付读取 PRD，技术债交付读取已评审的 `spec/refine.md`，无需补建 PRD。
 

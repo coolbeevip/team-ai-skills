@@ -29,7 +29,7 @@ SCANNER = load_module(
     ROOT
     / "skills"
     / "codebase"
-    / "team-codebase-onboarding"
+    / "team-codebase-report"
     / "scripts"
     / "scan_codebase.py",
 )

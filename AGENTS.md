@@ -12,10 +12,8 @@
 - `skills/product/team-spec-archive/`：用于把已完成、废弃或暂停的 active 需求产物归档，避免新需求误改旧规格。
 - `skills/config/`：跨流程运行时配置职责，包括 `team-spec/config.yml` 的初始化、校验和增量补全。
 - `skills/config/team-config-init/`：用于集中创建、校验和安全补全语言、版本控制、访问策略及写作风格入口配置。
-- `skills/codebase/`：代码库理解与说明职责，包括第三方代码库接手、源码走读、能力简报和自有项目 README 编写。
-- `skills/codebase/team-codebase-onboarding/`：用于从第三方或陌生代码库提取可追溯的功能清单、架构说明和 AI 接手上下文。
-- `skills/codebase/team-codebase-walk/`：用于基于 onboarding 产物和源码进行功能走读、问答和证据追踪。
-- `skills/codebase/team-codebase-brief/`：用于把代码库事实转化为面向业务、产品和管理者的能力说明与影响分析。
+- `skills/codebase/`：负责项目分析报告、源码走读和 README 编写。
+- `skills/codebase/team-codebase-report/`：生成一个离线 HTML 报告，从业务场景讲到系统实现与架构改进。
 - `skills/codebase/team-codebase-readme/`：用于为团队自行开发和维护的项目创建、审阅和优化 `README.md`。
 - `skills/delivery/`：交付执行职责，包括 PRD 评审简报、Task 拆解、实现、验证和 Spec 级远端交付。
 - `skills/delivery/team-prd-to-brief/`：用于把 AI 结构化 PRD 转换为需求、研发和项目管理可评审的演示文稿式简报。

@@ -7,6 +7,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 RULES = (
     (
+        "implementation-evidence",
+        r"^\s*(?:[-*]|\d+\.)?\s*(?:描述|分析|判定)当前实现时(?:应|必须|默认)?以(?:README|设计文档|项目文档)为准",
+        "Verify current behavior against reachable code and distinguish deployment-specific values.",
+    ),
+    (
         "comment-guidance",
         r"(?:^推荐注释格式|^刻意简化可以留下短注释|^\s*[-*]\s+(?:注释解释为什么这样实现|把注释放在|对代码注释单独说明：解释))",
         "Remove guidance to add explanatory code comments; use names, structure and executable checks.",
@@ -62,8 +67,15 @@ def main():
     failures = 0
     compiled = [(name, re.compile(pattern), fix) for name, pattern, fix in RULES]
     for path in sorted(files):
+        file_rules = compiled
+        if "team-codebase-report" in path.parts:
+            file_rules = compiled + [(
+                "engineering-report-selection",
+                re.compile(r"(?:先|必须|需要|等待)(?:请|让)?用户选择(?:报告类型|报告模板|配色)"),
+                "Generate the engineering walkthrough directly.",
+            )]
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for name, pattern, fix in compiled:
+            for name, pattern, fix in file_rules:
                 if any(pattern.search(clause) for clause in re.split("[。；，]", line)):
                     print(f"{path}:{number}: {name}: {fix}", file=sys.stderr)
                     failures += 1

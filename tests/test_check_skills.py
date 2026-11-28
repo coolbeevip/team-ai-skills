@@ -133,12 +133,12 @@ class CheckSkillsTests(unittest.TestCase):
 
     def test_skill_requires_runtime_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            skill_dir = Path(directory) / "team-codebase-onboarding"
+            skill_dir = Path(directory) / "team-codebase-report"
             skill_dir.mkdir(parents=True)
             skill = skill_dir / "SKILL.md"
             skill.write_text(
                 skill_text(
-                    "team-codebase-onboarding", include_runtime_contract=False
+                    "team-codebase-report", include_runtime_contract=False
                 ),
                 encoding="utf-8",
             )
@@ -151,12 +151,12 @@ class CheckSkillsTests(unittest.TestCase):
 
     def test_skill_accepts_complete_runtime_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            skill_dir = Path(directory) / "team-codebase-onboarding"
+            skill_dir = Path(directory) / "team-codebase-report"
             skill_dir.mkdir(parents=True)
             skill = skill_dir / "SKILL.md"
             skill.write_text(
                 skill_text(
-                    "team-codebase-onboarding",
+                    "team-codebase-report",
                     """## 运行时配置
 
 读取 `team-spec/config.yml` 中的 `language` 和 `access_policy`；缺失时使用

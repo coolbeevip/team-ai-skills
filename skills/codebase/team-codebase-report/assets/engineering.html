@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    :root {
+      --page: #ffffff;
+      --sidebar: #f4f4f3;
+      --ink: #222222;
+      --accent: #363636;
+      --rule: #bababa;
+      --tint: #e9e9e7;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; background: var(--page); color: var(--ink); font: 16px/1.7 system-ui, sans-serif }
+    a { color: var(--accent); text-underline-offset: 3px }
+    .index { position: sticky; top: 0; height: 100vh; overflow: auto; border-right: 1px solid var(--rule); background: var(--sidebar); padding: 24px 12px }
+    .index[open] { width: 15rem }
+    .index summary { cursor: pointer; padding: 6px 10px; font-weight: 650; white-space: nowrap }
+    .index nav { display: grid; gap: 4px; margin-top: 18px }
+    .index nav a { display: block; padding: 6px 12px; text-decoration: none; border-radius: 4px }
+    .index nav ul { list-style: none; padding: 0; margin: 0 }
+    .index nav li > ul { margin: 0 0 8px 14px; border-left: 1px solid var(--rule) }
+    .index nav li > ul a { font-size: .88rem; line-height: 1.45; padding-block: 4px }
+    .index nav > ul > li > a { font-weight: 650 }
+    .index nav a:hover, .index nav a:focus-visible { background: var(--tint); text-decoration: underline }
+    main { min-width: 0; width: 100%; max-width: 90rem; margin-inline: auto; padding: 36px clamp(28px, 4vw, 80px) 80px }
+    main section { scroll-margin-top: 24px }
+    main p { max-width: 80ch }
+    figure { margin-inline: 0 }
+    article[data-capability] { padding-block: 1rem; border-top: 1px solid var(--rule) }
+    article[data-capability] > h3 { margin-block: 0 .3rem }
+    main details.sources > summary { width: fit-content; cursor: pointer; color: var(--accent) }
+    article[data-capability] figure { overflow-x: auto }
+    .scroll { overflow-x: auto }
+    img, svg { max-width: 100% }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere }
+    main :is(h1, h2) { color: var(--accent) }
+    main th { background: var(--tint) }
+    .bench-title h1 { margin: 0 }
+    .debug-bench { display:grid; grid-template-columns:minmax(12rem,1fr) minmax(0,2fr); border:1px solid var(--rule); align-items:stretch }
+    .debug-bench > section { padding:1rem; min-width:0 }
+    .debug-bench #entry { background:var(--tint); border-right:1px solid var(--rule) }
+    .debug-bench h2 { font-size:1.05rem; margin-top:0 }
+    .trace { display:grid; gap:1rem }
+    .trace ol { padding:.8rem .8rem .8rem 2.6rem; background:var(--ink); color:var(--page); margin:0; font: .94rem/1.8 ui-monospace,monospace; overflow-wrap:anywhere }
+    .trace table { width:100%; border-collapse:collapse }
+    .trace :is(td,th) { text-align:left; border-bottom:1px solid var(--rule); padding:.4rem }
+    {{content_styles}}
+    main h2 { border-bottom: 1px solid var(--ink); padding-bottom: .3em }
+    .decision-band { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; align-items:start; margin-block:2.5rem }
+    .decision-band > * { grid-column:span 8; min-width:0 }
+    .decision-band > h2 { grid-column:span 4 }
+    .decision-band { background:var(--tint); padding:1.4rem }
+    @media(max-width:800px){body{display:block}.index{position:static;height:auto;padding:.5rem 1rem}.index[open]{width:auto}.index nav{max-height:10rem;overflow:auto}main{padding:1rem}.debug-bench,.decision-band{display:block;min-height:auto}.scroll{max-width:100%}table{overflow-wrap:anywhere}}
+    @media print{@page{size:A4;margin:16mm}body{display:block}.index{display:none}main{padding:0;max-width:none}figure,tr{break-inside:avoid}.scroll{overflow:visible}h2,h3{break-after:avoid}}
+  </style>
+</head>
+<body>
+  <details class="index" open>
+    <summary>{{index_label}}</summary>
+    <nav aria-label="{{index_label}}">{{chapter_links}}</nav>
+  </details>
+  <main>
+    <header class="bench-title"><h1>{{title}}</h1><p>{{reader_question}}</p></header>
+    <div class="debug-bench">
+      <section id="entry"><h2>{{entry_title}}</h2>{{entry_and_observed_result}}</section>
+      <section id="trace"><h2>{{trace_title}}</h2>
+        <div class="trace">{{numbered_call_path}}{{branch_table}}</div>
+      </section>
+    </div>
+    <section id="investigation"><h2>{{investigation_title}}</h2>{{capabilities_by_question}}</section>
+    <section class="decision-band" id="assessment"><h2>{{assessment_title}}</h2>{{change_and_verification}}</section>
+    <section id="verification"><h2>{{verification_title}}</h2>{{verification_evidence}}</section>
+    <section id="documentation"><h2>{{documentation_title}}</h2>{{document_code_comparison}}</section>
+    <footer>{{analysis_scope}}</footer>
+  </main>
+</body>
+</html>

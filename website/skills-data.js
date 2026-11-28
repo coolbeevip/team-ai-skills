@@ -122,80 +122,21 @@ window.SRT_SKILLS = Object.freeze([
     "version": "0.9.1"
   },
   {
-    "name": "team-codebase-onboarding",
+    "name": "team-codebase-report",
     "category": "codebase",
     "description": {
-      "zh": "从已有代码仓库提取可追溯的功能清单、架构说明和 AI 接手上下文。",
-      "en": "Extract traceable feature inventory, architecture notes, and AI onboarding context from an existing codebase."
+      "zh": "为工程师生成单页源码走读报告，沿真实入口解释业务模块、执行分支、架构取舍和验证依据。",
+      "en": "Generate an offline engineering walkthrough of a codebase, tracing core capabilities from entry points to observable results."
     },
     "triggers": [
-      "熟悉代码库",
-      "生成项目功能清单",
-      "从源码生成设计文档",
-      "生成代码库文档",
-      "梳理开源项目",
-      "大型代码库接手",
-      "通信系统代码分析",
-      "codebase onboarding",
-      "generate feature inventory",
-      "reverse engineer design docs",
-      "generate codebase documentation",
+      "帮我分析这个项目",
+      "生成代码库架构报告",
+      "检查报告是否遗漏核心业务模块",
+      "接手陌生代码库",
+      "带我走读这个功能",
+      "generate a codebase report",
       "understand an unfamiliar repository",
-      "large C++ codebase onboarding",
-      "telecom codebase analysis"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-codebase-walk",
-    "category": "codebase",
-    "description": {
-      "zh": "基于 onboarding 产物和源码，围绕功能清单做代码库走读、问答和证据追踪。",
-      "en": "Guide developers through codebase features with walkthroughs, Q&A, and source-backed explanations."
-    },
-    "triggers": [
-      "代码走读",
-      "带我理解代码",
-      "深入分析某个模块",
-      "解释这个功能怎么实现",
-      "根据文档继续问代码",
-      "选择功能走读",
-      "按功能理解代码",
-      "引导我看 feature",
-      "梳理修改路径",
-      "codebase walkthrough",
-      "guided code reading",
-      "feature walkthrough",
-      "walk through features",
-      "explain this module",
-      "deep dive into code",
-      "codebase Q&A",
-      "trace implementation path"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-codebase-brief",
-    "category": "codebase",
-    "description": {
-      "zh": "将代码库事实转化为面向业务、产品和管理者的能力说明、场景材料和影响分析。",
-      "en": "Turn codebase evidence into business-facing capability briefs, scenario narratives, and impact analysis."
-    },
-    "triggers": [
-      "生成业务分享材料",
-      "给产品讲代码能力",
-      "代码库业务解读",
-      "系统能力说明",
-      "可视化展示代码库能力",
-      "产品影响分析",
-      "面向业务汇报",
-      "codebase brief",
-      "business-facing codebase summary",
-      "product-facing technical brief",
-      "explain codebase to product",
-      "capability brief",
-      "visualize a codebase capability brief",
-      "stakeholder alignment"
+      "walk me through this feature"
     ],
     "version": "0.9.1"
   },
@@ -479,10 +420,12 @@ window.SRT_SKILLS = Object.freeze([
     "name": "team-writing-style",
     "category": "writing",
     "description": {
-      "zh": "为团队项目建立、维护和应用统一的自然语言、代码注释与交互标记风格。",
-      "en": "Define and apply a shared writing, code-comment, and interaction-marker style for team projects."
+      "zh": "为团队项目建立和维护公共写作风格，涵盖文档、界面微文案精简、代码注释与交互标记。",
+      "en": "Define a shared style for documentation, concise UI microcopy, code comments and interaction markers."
     },
     "triggers": [
+      "精简界面微文案",
+      "simplify UI microcopy",
       "定义写作风格",
       "去掉 AI 味",
       "统一文档语气",
@@ -495,6 +438,23 @@ window.SRT_SKILLS = Object.freeze([
       "improve code comment style",
       "standardize emoji usage",
       "humanize team documents"
+    ],
+    "version": "0.9.1"
+  },
+  {
+    "name": "team-editorial-report-design",
+    "category": "writing",
+    "description": {
+      "zh": "将已核实的材料设计为数字出版物，制作真实内容样板并用浏览器校样。",
+      "en": "Design evidence-led editorial HTML reports with reusable layouts and browser proofs."
+    },
+    "triggers": [
+      "设计数字出版物",
+      "制作报告设计样板集",
+      "诊断报告视觉节奏",
+      "design an editorial report",
+      "create a report design showcase",
+      "review report art direction"
     ],
     "version": "0.9.1"
   },

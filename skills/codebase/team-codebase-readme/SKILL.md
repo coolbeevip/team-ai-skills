@@ -25,9 +25,9 @@ triggers:
 ## 触发边界
 
 - 适合触发：用户正在维护自己的项目，希望新建、重写、审阅、纠错或优化项目级或子项目级 `README.md`。
-- 不适合触发：用户要学习、逆向或接手第三方陌生代码库时，使用 `team-codebase-onboarding`。
+- 不适合触发：用户要学习、逆向或接手第三方陌生代码库时，使用 `team-codebase-report`。
 - 不适合触发：用户要生成完整架构文档、功能设计、API 参考、教程或业务汇报材料时，应另行确定对应工作流；当前技能库不提供通用功能设计文档生成技能。
-- 本技能与 `team-codebase-onboarding` 是并列能力，不读取其产物，也不要求创建 `team-spec` slug。
+- 本技能与 `team-codebase-report` 是并列能力，不读取其产物，也不要求创建 `team-spec` slug。
 
 ## 运行时配置
 

@@ -7,6 +7,7 @@ import argparse
 import difflib
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -323,6 +324,38 @@ def validate_configuration(args: argparse.Namespace, updated: str) -> dict[str, 
     }
 
 
+def gitignore_plan(config: Path) -> dict[str, str] | None:
+    if config.parent.name != "team-spec":
+        return None
+    project = config.absolute().parent.parent
+    if not any((parent / ".git").exists() for parent in (project, *project.parents)):
+        return None
+    git = ["git", "-C", str(project)]
+    tree = subprocess.run([*git, "rev-parse", "--is-inside-work-tree"], capture_output=True)
+    if tree.returncode:
+        raise ValueError(tree.stderr.decode(errors="replace").strip())
+    if tree.stdout.strip() != b"true":
+        return None
+    path = project / ".gitignore"
+    if path.is_symlink():
+        raise ValueError(f"Cannot safely update symbolic link: {path}")
+    match = subprocess.run(
+        [*git, "check-ignore", "--no-index", "-v", "-z", "--stdin"],
+        input=b"team-spec/\0", capture_output=True,
+    )
+    if match.returncode not in (0, 1):
+        raise ValueError(match.stderr.decode(errors="replace").strip())
+    if match.stdout:
+        source, _, pattern, _ = match.stdout.rstrip(b"\0").split(b"\0")
+        source_path = Path(source.decode(errors="surrogateescape"))
+        if source_path.name == ".gitignore" and not source_path.is_absolute() and not pattern.startswith(b"!"):
+            return {"path": str(path), "action": "unchanged"}
+    content = path.read_bytes() if path.exists() else b""
+    newline = "\r\n" if b"\r\n" in content else "\n"
+    prefix = newline if content and not content.endswith(b"\n") else ""
+    return {"path": str(path), "action": "append", "addition": prefix + "/team-spec/" + newline}
+
+
 def plan(args: argparse.Namespace) -> dict[str, Any]:
     path = Path(args.path)
     exists = path.exists()
@@ -341,6 +374,7 @@ def plan(args: argparse.Namespace) -> dict[str, Any]:
         "changes": changes,
         "diff": unified_diff(path, original, updated),
         "content": updated,
+        "gitignore": gitignore_plan(path),
         "validation": validate_configuration(args, updated),
     }
 
@@ -353,13 +387,18 @@ def main() -> int:
         if args.execute:
             if result["validation"]["status"] != "valid":
                 result["write_status"] = "blocked-incomplete"
-            elif result["action"] == "unchanged":
-                result["write_status"] = "not-needed"
             else:
-                path = Path(args.path)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(result["content"], encoding="utf-8")
-                result["write_status"] = "written"
+                result["write_status"] = "not-needed"
+                ignore = result["gitignore"]
+                if ignore and ignore["action"] == "append":
+                    with Path(ignore["path"]).open("ab") as handle:
+                        handle.write(ignore["addition"].encode("ascii"))
+                    result["write_status"] = "written"
+                if result["action"] != "unchanged":
+                    path = Path(args.path)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(result["content"], encoding="utf-8")
+                    result["write_status"] = "written"
     except (OSError, ValueError) as error:
         if args.json:
             print(json.dumps({"error": str(error)}, ensure_ascii=False))
@@ -373,6 +412,11 @@ def main() -> int:
         print(f"Action: {result['action']}")
         print(f"Path: {result['path']}")
         print(f"Write status: {result['write_status']}")
+        ignore = result["gitignore"]
+        if ignore:
+            print(f"Git ignore: {ignore['path']} ({ignore['action']})")
+            if ignore["action"] == "append":
+                print("+/team-spec/")
         if result["changes"]:
             print("Fields: " + ", ".join(result["changes"]))
         if result["diff"]:

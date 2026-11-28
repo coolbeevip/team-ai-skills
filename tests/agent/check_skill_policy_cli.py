@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = ROOT / "scripts/check_skill_policies.py"
 REJECTED = {
+    "implementation-evidence": "- 描述当前实现时以设计文档为准。",
     "comment-guidance": "刻意简化可以留下短注释，但必须带 ceiling 和升级触发条件。",
     "unit-test-default": "- 对应实现及其单元、集成和回归测试；",
     "conversation-log": "修订同一个需求时继续更新正文，并在文件中的 `## Change Log` 记录本轮修订原因和日期。",
@@ -15,6 +16,9 @@ REJECTED = {
     "deferred-code-smell": "- 代码坏味道可以暂不修复。",
 }
 ALLOWED = """# 当前规则
+
+- 直接生成工程走读报告。
+- 描述当前实现时以可达代码为准。说明设计意图时引用原始文档。
 
 - 不写代码注释；保留许可证声明与工具指令。
 - 避免新增单元测试，必要时说明 E2E 不能覆盖的缺口。
@@ -59,6 +63,15 @@ def main():
             skill.write_text(ALLOWED, encoding="utf-8")
             result = run(workspace)
             require(result.returncode == 0, f"Corrected workspace failed after {rule}", result)
+        report_skill = workspace / "skills/team-codebase-report/SKILL.md"
+        report_skill.parent.mkdir()
+        report_skill.write_text("先请用户选择报告类型。", encoding="utf-8")
+        result = run(report_skill)
+        require(result.returncode == 1 and "engineering-report-selection" in result.stderr,
+                "Unexpected reader-selection gate accepted", result)
+        report_skill.write_text(ALLOWED, encoding="utf-8")
+        result = run(report_skill)
+        require(result.returncode == 0, "Engineering walkthrough should proceed directly", result)
         result = run(skill, template)
         require(result.returncode == 0, "Explicit Markdown paths failed", result)
         result = run(workspace / "missing.md")
@@ -68,7 +81,7 @@ def main():
         require(result.returncode == 1 and str(template) in result.stderr, "Nested template was not checked", result)
     result = run()
     require(result.returncode == 0, "Repository policy lint failed", result)
-    print("OK: policy CLI rejected all 6 regressions, accepted corrections and checked nested templates and input errors.")
+    print(f"OK: policy CLI rejected all {len(REJECTED)} regressions, accepted corrections and checked nested templates and input errors.")
     return 0
 
 

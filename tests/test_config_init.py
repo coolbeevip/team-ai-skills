@@ -62,6 +62,32 @@ class ConfigInitTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout)
             config = (root / "team-spec/config.yml").read_text(encoding="utf-8")
             self.assertEqual('language: "zh-CN"\n', config)
+            self.assertFalse((root / ".gitignore").exists())
+
+    def test_git_worktree_ignores_workspace_on_execute(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            ignore = root / ".gitignore"
+            original = b"# project rules\r\n*.log"
+            ignore.write_bytes(original)
+            args = ("--language", "zh-CN", "--json")
+            preview = run(*args, cwd=root)
+            self.assertEqual("append", json.loads(preview.stdout)["gitignore"]["action"])
+            self.assertEqual(original, ignore.read_bytes())
+            incomplete = run(*args, "--scope", "all", "--execute", cwd=root)
+            self.assertEqual(2, incomplete.returncode)
+            self.assertEqual(original, ignore.read_bytes())
+            self.assertFalse((root / "team-spec").exists())
+            for _ in range(2):
+                result = run(*args, "--execute", cwd=root)
+                self.assertEqual(0, result.returncode, result.stdout)
+                self.assertEqual(original + b"\r\n/team-spec/\r\n", ignore.read_bytes())
+                subprocess.run(["git", "check-ignore", "-q", "team-spec/config.yml"], cwd=root, check=True)
+            ignore.unlink()
+            repaired = run(*args, "--execute", cwd=root)
+            self.assertEqual("unchanged", json.loads(repaired.stdout)["action"])
+            self.assertEqual(b"/team-spec/\n", ignore.read_bytes())
 
     def test_full_scope_reports_missing_version_control(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

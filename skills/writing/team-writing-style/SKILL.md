@@ -1,11 +1,13 @@
 ---
 name: team-writing-style
-description: 为团队项目建立、维护和应用统一的自然语言、代码注释与交互标记风格。Define and apply a shared writing, code-comment, and interaction-marker style for team projects.
+description: 为团队项目建立和维护公共写作风格，涵盖文档、界面微文案精简、代码注释与交互标记。Define a shared style for documentation, concise UI microcopy, code comments and interaction markers.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
   author: coolbeevip
   version: "0.9.1"
 triggers:
+  - 精简界面微文案
+  - simplify UI microcopy
   - 定义写作风格
   - 去掉 AI 味
   - 统一文档语气
@@ -25,6 +27,8 @@ triggers:
 这个技能维护目标项目的公共写作合同。公共规则只保留一份，默认写入 `team-spec/STYLE.md`；其他技能通过 `team-spec/config.yml` 找到它，不在各自的 `SKILL.md` 中复制完整规则。
 
 ## 触发边界
+
+- 精简按钮、字段提示、空状态或错误提示时，结合当前屏幕和用户任务审阅。更新已有项目指南时，把确认的微文案要求补入对应章节。
 
 - 适合触发：用户要求建立或调整团队文风、减少 AI 味、统一文档语气、规范代码注释，或把反复出现的文案反馈沉淀为项目规则。
 - 不适合触发：用户只要求编写某一类业务文档时，使用对应业务技能并读取已有风格指南。
@@ -87,6 +91,8 @@ triggers:
 - 自检项控制在能快速执行的范围内，避免为了消除 AI 味引入另一套僵硬模板。
 
 ## 完成标准
+
+- 涉及界面微文案时，用一个实际界面状态检查删改效果：用户仍能辨认控件、选择动作、理解后果，并在出错后继续操作。
 
 - 公共规则只有一个权威文件，配置可以稳定定位该文件。
 - 相关业务技能只需要读取公共指南，不需要复制完整规则。
