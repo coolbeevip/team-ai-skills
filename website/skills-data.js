@@ -499,6 +499,23 @@ window.SRT_SKILLS = Object.freeze([
     "version": "0.9.1"
   },
   {
+    "name": "team-writing-tech-article-review",
+    "category": "writing",
+    "description": {
+      "zh": "审校中文技术实践稿、工程复盘和 AI 协作实录，核对主题、现场记录与数据口径，按原作者口吻给出逐节修订意见。",
+      "en": "Review Chinese engineering articles and AI-assisted project retrospectives against source materials, with section-level editorial feedback."
+    },
+    "triggers": [
+      "帮我审一下这篇中文技术实践稿",
+      "核对这篇工程复盘和原始记录",
+      "看看这篇 AI 协作实录有没有写跑题",
+      "review my Chinese technical blog post",
+      "fact-check this engineering retrospective",
+      "review this account of an AI-assisted project"
+    ],
+    "version": "0.9.1"
+  },
+  {
     "name": "team-archive-distill",
     "category": "harness",
     "description": {
