@@ -102,6 +102,8 @@ triggers:
 9. 将 PRD 固化到同 slug 的本地工作区；本技能不直接发布远端 Issue。需要远端跟踪时，在 Task 拆解后使用对应的 `team-spec-create-issue-*` 技能，为整个 Spec 创建一个 Issue。
 10. PRD 成功固化后，必须明确给出 PRD 路径 `team-spec/active/{slug}/prd/prd.md`，并用有序号的“下一步可选”列表提示后续技能：需要人类评审简报时使用 `team-prd-to-brief`，准备工程拆解时使用 `team-prd-to-tasks`。
 
+重构 PRD 从已确认规格继承维护目标、行为与数据契约、迁移边界及收益验收。将已验证的基线与后续需要取得的证据分开，按实际受影响的调用方填写场景。
+
 ## PRD 模板
 
 ```md

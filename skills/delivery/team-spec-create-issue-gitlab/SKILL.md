@@ -20,7 +20,7 @@ triggers:
 
 ## 触发边界
 
-- 适合触发：唯一 Spec/slug 已有产品 PRD 或已评审技术债规格，以及 Tasks，需要一个可选的远端跟踪 Issue。
+- 适合触发：唯一 Spec/slug 已有 PRD，以及 Tasks，需要一个可选的远端跟踪 Issue。
 - 不适合触发：拆解 Task 使用 `team-prd-to-tasks`；实现 Task 使用 `team-task-implement`；创建代码 MR 使用 `team-spec-create-mr-gitlab`。
 
 ## 运行时配置
@@ -69,21 +69,16 @@ Issue 正文遵守以下原则：
 
 必须先确定唯一 `{slug}`，默认读取：
 
-- 产品需求：`team-spec/active/{slug}/prd/prd.md`
-- 技术债：`team-spec/active/{slug}/spec/refine.md` 与 `team-spec/active/{slug}/spec/reviews.md`（`Status: ready`）
+- PRD：`team-spec/active/{slug}/prd/prd.md`
 - `team-spec/active/{slug}/tasks/T*.md`
 - `team-spec/active/{slug}/DELIVERY.md`（如果存在）
 - `team-spec/config.yml`
 
-缺少对应类型的来源规格或 slug 不唯一时停止。不得扫描 archive 猜测。
+缺少同一 slug 的 PRD或 slug 不唯一时停止。不得扫描 archive 猜测。
 
-## 产品需求与技术债输入
+## 交付来源
 
-产品需求以 `prd/prd.md` 为权威输入；技术债以同 slug 的 `spec/refine.md` 和 `spec/reviews.md` 为输入，评审 `Status` 必须为 `ready`（支持 `## Status` 章节或独立的 `Status: ready` 字段，冲突或缺失时停止），不要求生成 PRD。技术债即使存在旧 PRD，也不得用其替代技术债规格。
-
-脚本默认 `--spec-type auto`：slug 中有独立的 `debt` 段时按技术债处理，否则按产品需求处理。旧项目或命名不能表达类型时，先确认类型，再显式传入 `--spec-type product` 或 `--spec-type technical-debt`；不得因主输入缺失自动切换类型。dry-run 输出 `spec_type` 和 `source_path` 供核对。
-
-从权威输入提取目标、范围、验收和风险；技术债还合并评审风险。缺失内容明确标注，不编造或修改上游文件。正文和标题统一称为来源规格内容，不将技术债伪装成 PRD。
+从同一 slug 的 `prd/prd.md` 提取目标、范围、验收和风险。dry-run 输出 `source_path` 供核对。
 
 ## 输出物
 
@@ -124,7 +119,6 @@ GITLAB_URL=https://gitlab.example.com GITLAB_TOKEN=... python3 {skill_dir}/scrip
 - `--milestone-id id`
 - `--force`
 - `--language zh-CN`
-- `--spec-type auto|product|technical-debt`
 - `--json`
 
 脚本使用隐藏标记 `team-spec-slug` 做幂等识别。发现已有 Issue 时同步标题和正文，不重复创建。

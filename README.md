@@ -50,7 +50,7 @@ team-spec/
             └── refine.md
 ```
 
-产品、交付、代码库理解和技术债主线通常在目标项目的 `team-spec/` 中读写运行时产物；`team-codebase-readme` 等局部技能会直接处理用户指定的文件，不要求创建需求 slug。
+产品、交付、代码库分析和重构需求通常在目标项目的 `team-spec/` 中读写运行时产物；`team-codebase-readme` 等局部技能会直接处理用户指定的文件，不要求创建需求 slug。
 
 > 本仓库只维护技能本身。真实业务需求、PRD、风险报告和工程 Task 应保留在安装技能的目标项目中，不要提交到本仓库。
 
@@ -77,19 +77,9 @@ team-spec-refine
 - 所有 Task 已验证并分别提交后，选择 `team-spec-create-pr-github` 或 `team-spec-create-mr-gitlab`，为共享 Spec 分支创建一个 PR/MR。
 - 需求完成、暂停或废弃后，使用 `team-spec-archive` 归档对应 slug。
 
-### 技术债主线
+### 技术重构需求
 
-```text
-team-tech-debt-analyze
-  -> team-tech-debt-refine
-  -> team-tech-debt-review
-  -> team-tech-debt-to-tasks
-  -> team-task-implement / team-task-batch-implement
-  -> team-task-verify
-  -> team-spec-create-pr-github / team-spec-create-mr-gitlab
-```
-
-技术债生成 Tasks 后，可以复用 Spec 级远端 Issue 和 PR/MR 交付技能。
+使用 `team-codebase-refactor` 生成 `spec/refactor-brief.md`，由同一 slug 的 `team-spec-refine` 接手，再按规格评审、PRD、Task 和交付主线推进。
 
 ### 代码库理解与说明
 
@@ -101,7 +91,7 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 
 ## 技能地图
 
-技能按团队职责分为以下七组。
+技能按团队职责分为以下六组。
 
 ### 运行时配置
 
@@ -122,6 +112,7 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 从代码和仓库事实中提取可追溯知识，并转化为开发者、业务或项目访问者需要的说明。
 
 - `team-codebase-report`：生成可双向追溯的软件项目工程知识文档（SPKDS），按源码核实能力、约束与演进分析。
+- `team-codebase-refactor`：分析代码库并形成可交给规格细化的详细重构建议书。
 - `team-codebase-readme`：为团队自有项目创建、审阅和优化准确、易扫描的 README。
 
 ### 交付执行
@@ -137,15 +128,6 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 - `team-spec-create-issue-gitlab`：将完整 Spec 创建或同步为一个 GitLab Issue，Tasks 作为 checklist。
 - `team-spec-create-pr-github`：推送 Spec 共享分支并为全部 Task commits 创建一个 GitHub Pull Request。
 - `team-spec-create-mr-gitlab`：推送 Spec 共享分支并为全部 Task commits 创建一个 GitLab Merge Request。
-
-### 技术债治理
-
-把“需要重构”“系统不稳定”“维护成本高”等诉求转换成有证据、有优先级、有验收口径的工程工作。
-
-- `team-tech-debt-analyze`：只读分析项目或模块，输出有证据的维护性、稳定性、测试、架构和交付风险。
-- `team-tech-debt-refine`：通过用户确认细化技术债需求，明确证据、影响范围、风险等级和验收口径。
-- `team-tech-debt-review`：评审技术债规格的风险、优先级、阻塞项和工程拆解 ready 状态。
-- `team-tech-debt-to-tasks`：把已评审的技术债规格拆解为可独立实现、验证并提交的工程 Task。
 
 ### 写作
 
@@ -175,6 +157,7 @@ team-spec/
 │       ├── spec/
 │       │   ├── CONTEXT.md                  # 可选：当前需求语境
 │       │   ├── decisions/                  # 可选：当前需求决策
+│       │   ├── refactor-brief.md           # 可选：重构建议书
 │       │   ├── refine.md
 │       │   └── reviews.md
 │       ├── prd/
@@ -185,8 +168,6 @@ team-spec/
 │       ├── design/
 │       │   ├── functional-design.md        # 按需创建
 │       │   └── report.html                 # 代码库分析报告
-│       ├── tech-debt/
-│       │   └── analysis.md                 # 技术债分析报告
 │       └── STATUS.md                       # 可选：工作区生命周期
 └── archive/
     └── {slug}/
@@ -203,7 +184,7 @@ team-spec/
 - `team-prd-to-tasks` 以 `prd/prd.md` 为主输入，并参考全局语境、产品决策、规格语境和评审报告。
 - 围绕 `design/engineering.html` 的走读默认在对话中完成，要求沉淀时更新对应章节。
 
-开发和远端交付统一使用与 slug 同名的分支。进入开发时，未暂存的 `team-spec/` 变化可以保留；切分支仍受文件覆盖保护。产品需求交付读取 PRD，技术债交付读取已评审的 `spec/refine.md`，无需补建 PRD。
+开发和远端交付统一使用与 slug 同名的分支。进入开发时，未暂存的 `team-spec/` 变化可以保留；切分支仍受文件覆盖保护。产品和重构需求的交付均读取同一 slug 的 PRD。尚在推进的旧技术债规格可从已有细化与评审结论继续固化 PRD。
 
 机器可读状态按写入位置区分：
 

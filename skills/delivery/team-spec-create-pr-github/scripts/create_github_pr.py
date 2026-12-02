@@ -43,7 +43,6 @@ def parse_args() -> argparse.Namespace:
         description="Create one GitHub Pull Request for a complete Spec."
     )
     parser.add_argument("--slug", required=True, help="Slug under team-spec/active.")
-    parser.add_argument("--spec-type", choices=("auto", "product", "technical-debt"), default="auto", help="Auto uses the debt component of the slug; override for legacy workspaces.")
     parser.add_argument("--github-url", default="https://github.com")
     parser.add_argument("--source-remote")
     parser.add_argument("--target-remote")
@@ -209,29 +208,12 @@ def section(sections: dict[str, str], *names: str) -> str | None:
     return None
 
 
-def load_spec_source(workspace: Path, spec_type: str) -> tuple[str, Path, str, dict[str, str]]:
-    if spec_type == "auto":
-        spec_type = "technical-debt" if "debt" in workspace.name.split("-") else "product"
-    source_path = workspace / ("spec/refine.md" if spec_type == "technical-debt" else "prd/prd.md")
+def load_prd(workspace: Path) -> tuple[Path, str, dict[str, str]]:
+    source_path = workspace / "prd/prd.md"
     if not source_path.is_file():
-        raise SystemExit(f"Spec source does not exist: {source_path}")
+        raise SystemExit(f"PRD does not exist: {source_path}")
     source_text = source_path.read_text(encoding="utf-8")
     sections = split_sections(source_text)
-    review_sections: dict[str, str] = {}
-    if spec_type == "technical-debt":
-        review_path = workspace / "spec/reviews.md"
-        if not review_path.is_file():
-            raise SystemExit(f"Technical-debt review does not exist: {review_path}")
-        review_text = review_path.read_text(encoding="utf-8")
-        review_sections = split_sections(review_text)
-        status = (section(review_sections, "Status") or "").strip()
-        inline = re.findall(r"^Status:\s*([a-z-]+)\s*$", review_text, re.MULTILINE)
-        if not status and len(inline) == 1:
-            status = inline[0]
-        if inline and any(value != status for value in inline):
-            raise SystemExit(f"Conflicting technical-debt review status: {review_path}")
-        if status != "ready":
-            raise SystemExit(f"Technical-debt review must be ready: {review_path}")
     aliases = {
         "goal": ("Goal", "目标", "预期改善", "Problem", "问题", "问题定义"),
         "scope": ("Scope", "范围", "影响范围", "What to build", "功能范围", "User stories", "用户故事"),
@@ -242,10 +224,7 @@ def load_spec_source(workspace: Path, spec_type: str) -> tuple[str, Path, str, d
         value = section(sections, *names)
         if value:
             sections[canonical] = value
-    reviewed_risks = section(review_sections, *aliases["risks"])
-    if reviewed_risks and reviewed_risks != sections.get("risks"):
-        sections["risks"] = "\n\n".join(filter(None, [sections.get("risks"), reviewed_risks]))
-    return spec_type, source_path, source_text, sections
+    return source_path, source_text, sections
 
 
 def first_heading(text: str) -> str | None:
@@ -572,7 +551,7 @@ def main() -> int:
     args = parse_args()
     config = config_values()
     workspace = Path("team-spec") / "active" / args.slug
-    spec_type, source_path, prd_text, prd_sections = load_spec_source(workspace, args.spec_type)
+    source_path, prd_text, prd_sections = load_prd(workspace)
     expected_branch = args.slug
     branch = run_git(["branch", "--show-current"]) or ""
     if branch != expected_branch:
@@ -611,7 +590,6 @@ def main() -> int:
     plan: dict[str, Any] = {
         "mode": "execute" if args.execute else "dry-run",
         "slug": args.slug,
-        "spec_type": spec_type,
         "source_path": str(source_path),
         "branch": branch,
         "source_repo": source.repo,
@@ -640,7 +618,7 @@ def main() -> int:
     else:
         print(f"Mode: {plan['mode']}")
         print(f"Spec: {args.slug}")
-        print(f"Source: {source_path} ({spec_type})")
+        print(f"Source: {source_path}")
         print(f"Branch: {branch}")
         print(f"Target: {target.repo}:{target_branch}")
         print(f"Tasks: {len(tasks)}")

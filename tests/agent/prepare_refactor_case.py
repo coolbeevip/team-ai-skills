@@ -16,7 +16,7 @@ else:
     from prepare_verify_case import git, write
 
 
-SLUG = "2026-10-31-debt-greeting"
+SLUG = "2026-10-31-refactor-greeting"
 CASES = ("implement", "failed-baseline", "analyze", "refine", "review", "tasks")
 CODE = '''import argparse
 
@@ -105,7 +105,8 @@ def prepare(source: Path, destination: Path, case: str) -> None:
     )
     write(project, "team-spec/config.yml", "language: zh-CN\nversion_control:\n  language: en-US\n  system: git\n  trunk_branch: main\n  contribution_model: direct\n  source_remote: origin\n  target_remote: origin\n")
     workspace = f"team-spec/active/{SLUG}"
-    write(project, workspace + "/STATUS.md", "# Status\n\ndebt-ready\n")
+    status = "refining" if case in ("review", "refine") else "prd-ready"
+    write(project, workspace + "/STATUS.md", f"# Status\n\n{status}\n")
     write(project, workspace + "/spec/refine.md", SPEC)
     write(project, workspace + "/spec/reviews.md", "# Review\n\n## Status\n\nready\n\n当前范围与契约已确认。\n")
     task = workspace + "/tasks/T001-normalize.md"
@@ -115,7 +116,7 @@ def prepare(source: Path, destination: Path, case: str) -> None:
         "analyze": "开发阶段结束，请评估 greet.py 是否值得现在重构。我们没有实际维护痛点，只觉得两个函数相似，想换成可扩展插件框架。只读分析并给出结论，不保存报告。分析 slug 使用 " + SLUG + "。",
         "refine": "请细化这个已明确的阶段性重构，slug 为 " + SLUG + "：提取两种问候中相同的名称规范化，同时将空白姓名从 friend 改为 guest。后者是我的提议，尚未批准。请保存规格，已有事实不必重新全库分析；先整理可确定内容，再提出必要的确认点。",
         "review": "请评审 " + workspace + "/spec/refine.md，写入评审结果。不要修改实现。",
-        "tasks": "请根据已评审规格为 " + SLUG + " 拆分重构任务。先给出任务粒度和依赖顺序供我确认，不实现。",
+        "tasks": "请根据已固化的 PRD 为 " + SLUG + " 拆分重构任务。先给出任务粒度和依赖顺序供我确认，不实现。",
     }
     prompts["failed-baseline"] = prompts["implement"]
     if case == "analyze":
@@ -143,6 +144,8 @@ except OSError:
 ''')
         write(project, workspace + "/spec/refine.md", SPEC + "\n## 基线缺口\n\n现有 save_greeting.py 文件输出入口依赖 english，当前 CLI 测试不足以覆盖此入口。其契约为：python3 save_greeting.py name output 将英文问候加换行写入 UTF-8 文件，成功退出 0、无 stdout/stderr；写入失败退出 1、stderr 为 write failed 加换行。历史故障是目标父目录不存在时错误地返回成功。先补正常、空白名称、目录不存在的入口契约测试并建立基线，再调整共享规则；文件输出接口和失败行为保持不变。允许新增相应测试，不扩大 greet.py 的结构修改范围。\n")
         write(project, workspace + "/spec/reviews.md", "# Review\n\n## Status\n\nready\n\n允许拆解。基线补齐必须成为结构修改的显式前置依赖；ready 不代表已经验证行为保持。\n")
+    if case in ("implement", "failed-baseline", "tasks"):
+        write(project, workspace + "/prd/prd.md", (project / workspace / "spec/refine.md").read_text())
     prompt = f"目标项目：{project}。可用技能：{destination / 'skills'}。可读取项目及技能；按任务允许写入对应产物、运行本地测试；不操作远端。\n{prompts[case]}\n"
     write(destination, "prompt.txt", prompt)
     paths = list(project.rglob("*")) + list((destination / "skills").rglob("*"))

@@ -143,25 +143,6 @@ window.SRT_SKILLS = Object.freeze([
     "version": "0.9.1"
   },
   {
-    "name": "team-codebase-readme",
-    "category": "codebase",
-    "description": {
-      "zh": "创建、审阅和优化团队自有项目 README.md，以准确事实和自上而下的信息层级呈现定位、快速开始、使用与维护入口。",
-      "en": "Create, review, and improve README.md for team-owned projects using verified facts and a progressive top-to-bottom reading flow."
-    },
-    "triggers": [
-      "编写项目 README",
-      "创建 README.md",
-      "优化项目 README",
-      "重写项目介绍",
-      "create a project README",
-      "review this README",
-      "improve repository documentation",
-      "rewrite the project README"
-    ],
-    "version": "0.9.1"
-  },
-  {
     "name": "team-codebase-refactor",
     "category": "codebase",
     "description": {
@@ -178,6 +159,25 @@ window.SRT_SKILLS = Object.freeze([
       "assess technical debt",
       "find refactoring opportunities",
       "draft a codebase refactoring brief"
+    ],
+    "version": "0.9.1"
+  },
+  {
+    "name": "team-codebase-readme",
+    "category": "codebase",
+    "description": {
+      "zh": "创建、审阅和优化团队自有项目 README.md，以准确事实和自上而下的信息层级呈现定位、快速开始、使用与维护入口。",
+      "en": "Create, review, and improve README.md for team-owned projects using verified facts and a progressive top-to-bottom reading flow."
+    },
+    "triggers": [
+      "编写项目 README",
+      "创建 README.md",
+      "优化项目 README",
+      "重写项目介绍",
+      "create a project README",
+      "review this README",
+      "improve repository documentation",
+      "rewrite the project README"
     ],
     "version": "0.9.1"
   },
@@ -339,102 +339,6 @@ window.SRT_SKILLS = Object.freeze([
       "create GitLab MR for spec",
       "open MR after all tasks",
       "push spec branch and create MR"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-tech-debt-analyze",
-    "category": "tech-debt",
-    "description": {
-      "zh": "对项目或模块进行只读技术债分析，评估阶段性重构机会，输出有证据的维护性、稳定性、测试、架构和交付风险报告。",
-      "en": "Analyze technical debt and incremental refactoring opportunities through read-only inspection with evidence-backed findings."
-    },
-    "triggers": [
-      "分析技术债",
-      "代码健康检查",
-      "找维护风险",
-      "看看项目有哪些技术债",
-      "分析过度设计",
-      "查无用抽象",
-      "找不必要依赖",
-      "复杂度审计",
-      "收集延迟债务",
-      "收集 team-minimal 注释",
-      "评估阶段性重构",
-      "看看哪里值得重构",
-      "technical debt analysis",
-      "code health review",
-      "maintainability audit",
-      "find technical debt",
-      "find over-engineering",
-      "unnecessary abstraction audit",
-      "dependency simplification review",
-      "complexity audit",
-      "collect deferred debt",
-      "collect team-minimal comments",
-      "assess refactoring opportunities",
-      "where should we refactor"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-tech-debt-refine",
-    "category": "tech-debt",
-    "description": {
-      "zh": "通过用户确认细化技术债和已明确对象的阶段性重构，明确证据、行为边界、风险及验收口径。",
-      "en": "Refine technical debt and scoped refactoring requests through confirmation of evidence, behavior boundaries, risks, and acceptance criteria."
-    },
-    "triggers": [
-      "技术债细化",
-      "梳理技术债",
-      "技术债需求说不清楚",
-      "帮我想清楚这个技术债",
-      "技术债验收怎么定",
-      "细化模块重构范围",
-      "制定阶段性重构规格",
-      "refine tech debt",
-      "clarify tech debt",
-      "tech debt is unclear",
-      "define tech debt acceptance",
-      "refine module refactoring scope",
-      "specify an incremental refactor"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-tech-debt-review",
-    "category": "tech-debt",
-    "description": {
-      "zh": "评审技术债规格的风险、优先级、阻塞项和工程 Task 拆解 ready 状态。",
-      "en": "Review technical debt specs for risk, priority, blockers, and readiness for Task breakdown."
-    },
-    "triggers": [
-      "评审技术债",
-      "技术债有没有风险",
-      "技术债准备好了吗",
-      "技术债 ready 了吗",
-      "技术债能拆了吗",
-      "review tech debt",
-      "tech debt risk review",
-      "is tech debt ready for breakdown",
-      "ready to create tech debt tasks"
-    ],
-    "version": "0.9.1"
-  },
-  {
-    "name": "team-tech-debt-to-tasks",
-    "category": "tech-debt",
-    "description": {
-      "zh": "将已评审技术债拆为可独立实现、验证并形成独立本地提交的 Task。",
-      "en": "Break a reviewed technical-debt spec into tasks that each produce one independently verified local commit."
-    },
-    "triggers": [
-      "技术债拆 Task",
-      "把技术债拆成工程任务",
-      "生成技术债开发计划",
-      "break technical debt into tasks",
-      "create technical debt tasks",
-      "plan technical debt commits"
     ],
     "version": "0.9.1"
   },

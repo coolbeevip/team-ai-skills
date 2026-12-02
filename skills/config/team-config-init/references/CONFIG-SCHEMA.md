@@ -34,7 +34,7 @@ writing_style:
 
 | 字段 | 含义 | 所有者或主要消费者 |
 | --- | --- | --- |
-| `language` | AI 对话与 refine/review/prd/tasks/design 等需求文档语言 | 产品、技术债、代码库和文档技能 |
+| `language` | AI 对话与 refine/review/prd/tasks/design 等需求文档语言 | 产品、代码库和交付文档技能 |
 | `version_control.language` | Commit、Issue、PR 和 MR 的统一交付语言 | Task 实现和远端交付技能 |
 | `version_control.system` | 版本控制系统，例如 `git` | Task 实现和远端交付技能 |
 | `version_control.trunk_branch` | 主干分支，例如 `main`、`master`、`develop` | Task 实现、验证和 PR/MR 技能 |

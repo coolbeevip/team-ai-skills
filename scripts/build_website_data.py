@@ -18,7 +18,6 @@ CATEGORY_ORDER = {
     "product": 1,
     "codebase": 2,
     "delivery": 3,
-    "tech-debt": 4,
     "writing": 5,
     "harness": 6,
 }
@@ -30,6 +29,7 @@ SKILL_ORDER = [
     "team-spec-to-prd",
     "team-spec-archive",
     "team-codebase-report",
+    "team-codebase-refactor",
     "team-codebase-readme",
     "team-prd-to-brief",
     "team-prd-to-tasks",
@@ -40,10 +40,6 @@ SKILL_ORDER = [
     "team-task-verify",
     "team-spec-create-pr-github",
     "team-spec-create-mr-gitlab",
-    "team-tech-debt-analyze",
-    "team-tech-debt-refine",
-    "team-tech-debt-review",
-    "team-tech-debt-to-tasks",
     "team-writing-style",
     "team-archive-distill",
 ]

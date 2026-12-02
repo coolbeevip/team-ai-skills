@@ -171,7 +171,7 @@ triggers:
 
 - `team-spec-archive`：将 active 需求归档到 archive。本技能读取其产物。
 - `team-writing-style`：建立或调整统一写作风格。本技能在生成 `team-spec/CONTEXT.md` 规则时应用其风格指南。
-- `team-spec-refine`、`team-tech-debt-refine`：只读全局上下文，在当前需求内记录候选内容和局部语境；归档后由本技能评估并沉淀到全局上下文。
+- `team-spec-refine`：只读全局上下文，在当前需求内记录候选内容和局部语境；归档后由本技能评估并沉淀到全局上下文。
 - 本技能独立运行，不是产品交付链路的必经步骤；沉淀到 `team-spec/CONTEXT.md` 的规则供后续任务使用。
 
 ## 完成标准

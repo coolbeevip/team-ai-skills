@@ -90,41 +90,30 @@ class DeliveryContractsTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
-    def test_technical_debt_without_prd_generates_all_four_delivery_plans(self):
+    def test_refactor_delivery_requires_prd_for_every_slug(self):
         import json
         for provider in ("github", "gitlab"):
             for kind in ("issue", "pull"):
                 with self.subTest(provider=provider, kind=kind), tempfile.TemporaryDirectory() as d:
                     root = repo(Path(d), provider)
-                    workspace = root / "team-spec/active" / SLUG
-                    (workspace / "prd/prd.md").unlink()
-                    write(workspace / "spec/refine.md", "# 修复连接泄漏\n\n## 目标\n\n释放连接\n\n## 影响范围\n\n连接池\n\n## 验收口径\n\n连接数恢复\n\n## 风险\n\n超时兼容\n")
-                    write(workspace / "spec/reviews.md", "## Status\n\nready\n\n## Risks\n\n回滚窗口\n")
-                    debt_slug = "2026-09-22-debt-connections"
-                    workspace.rename(workspace.parent / debt_slug)
-                    git(root, "branch", "-m", debt_slug)
-                    result = invoke(root, kind, provider, slug=debt_slug)
+                    slug = "2026-09-22-debt-connections"
+                    workspace = root / "team-spec/active" / slug
+                    workspace.with_name(SLUG).rename(workspace)
+                    git(root, "branch", "-m", slug)
+                    write(workspace / "spec/refactor-brief.md", "# Preliminary advice")
+                    write(workspace / "spec/refine.md", "# Preliminary advice")
+                    write(workspace / "spec/reviews.md", "Status: ready")
+                    result = invoke(root, kind, provider, slug=slug)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     plan = json.loads(result.stdout)
-                    self.assertEqual(plan["spec_type"], "technical-debt")
-                    self.assertTrue(plan["source_path"].endswith("spec/refine.md"))
-                    for value in ("释放连接", "连接池", "连接数恢复", "超时兼容", "回滚窗口", "T001"):
-                        self.assertIn(value, plan["body"])
-                    self.assertFalse((workspace.parent / debt_slug / "DELIVERY.md").exists())
-
-    def test_debt_requires_ready_review_even_with_explicit_source_type(self):
-        for provider in ("github", "gitlab"):
-            for kind in ("issue", "pull"):
-                for state in (None, "blocked", "needs-refinement", ""):
-                    with self.subTest(provider=provider, kind=kind, state=state), tempfile.TemporaryDirectory() as d:
-                        root = repo(Path(d), provider)
-                        workspace = root / "team-spec/active" / SLUG
-                        write(workspace / "spec/refine.md", "# Debt\n")
-                        if state is not None:
-                            write(workspace / "spec/reviews.md", f"## Status\n\n{state}\n")
-                        result = invoke(root, kind, provider, "--spec-type", "technical-debt")
-                        self.assertNotEqual(result.returncode, 0)
-                        self.assertIn("Technical-debt review", result.stderr)
+                    self.assertTrue(plan["source_path"].endswith("prd/prd.md"))
+                    self.assertIn("Export only rows", plan["body"])
+                    self.assertNotIn("Preliminary advice", plan["body"])
+                    (workspace / "prd/prd.md").unlink()
+                    result = invoke(root, kind, provider, slug=slug)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("PRD does not exist", result.stderr)
+                    self.assertFalse((workspace / "DELIVERY.md").exists())
 
     def test_custom_branch_is_rejected_consistently(self):
         for provider in ("github", "gitlab"):
@@ -220,29 +209,6 @@ class DeliveryContractsTests(unittest.TestCase):
                 self.assertEqual(git(root, "rev-parse", "HEAD"), expected)
                 self.assertEqual((root / "team-spec/CONTEXT.md").read_text(), "local context\n")
                 self.assertEqual(git(root, "diff", "--cached", "--name-only"), "")
-
-    def test_product_source_and_explicit_legacy_debt_source_stay_distinct(self):
-        import json
-        for provider in ("github", "gitlab"):
-            for kind in ("issue", "pull"):
-                with self.subTest(provider=provider, kind=kind), tempfile.TemporaryDirectory() as d:
-                    root = repo(Path(d), provider)
-                    workspace = root / "team-spec/active" / SLUG
-                    write(workspace / "spec/refine.md", "# Legacy debt\n\n## Goal\n\nDebt-only goal\n")
-                    write(workspace / "spec/reviews.md", "Status: ready\n")
-                    product = invoke(root, kind, provider)
-                    self.assertEqual(product.returncode, 0, product.stderr)
-                    product_plan = json.loads(product.stdout)
-                    self.assertEqual(product_plan["spec_type"], "product")
-                    self.assertIn("Export only rows", product_plan["body"])
-                    self.assertNotIn("Debt-only goal", product_plan["body"])
-                    debt = invoke(root, kind, provider, "--spec-type", "technical-debt")
-                    self.assertEqual(debt.returncode, 0, debt.stderr)
-                    self.assertIn("Debt-only goal", json.loads(debt.stdout)["body"])
-                    write(workspace / "spec/reviews.md", "Status: blocked\n\n## Status\n\nready\n")
-                    conflict = invoke(root, kind, provider, "--spec-type", "technical-debt")
-                    self.assertNotEqual(conflict.returncode, 0)
-                    self.assertIn("Conflicting", conflict.stderr)
 
     def test_preparer_rejects_staged_documents_without_unstaging(self):
         with tempfile.TemporaryDirectory() as d:

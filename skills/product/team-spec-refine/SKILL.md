@@ -82,7 +82,8 @@ triggers:
 │   │       ├── spec/
 │   │       │   ├── CONTEXT.md
 │   │       │   ├── decisions/
-│   │       │   ├── discovery.md
+│   │       │   ├── refactor-brief.md
+│       │   ├── discovery.md
 │   │       │   ├── refine.md
 │   │       │   └── reviews.md
 │   │       ├── prd/
@@ -126,6 +127,7 @@ triggers:
 
 - 当前对话中的初始需求、用户问题、业务背景或功能想法。
 - 同一 slug 下由 `team-concept-whitepaper` 生成的 `team-spec/active/{slug}/concept/whitepaper.md`（如果存在），用于继承产品定位、价值、能力边界和已标注假设。
+- 同一 slug 存在 `team-spec/active/{slug}/spec/refactor-brief.md` 时，必须先读取这份详细重构建议书。继承可追溯的代码现状、调用方和行为基线，区分建议与已确认的契约。只追问影响重构范围、兼容性、迁移或验收的未知项，将已确认结论写入 `spec/refine.md`，保留原建议书。
 - 同一 slug 下已有的 `team-spec/active/{slug}/spec/discovery.md`（如果存在），用于继承已确认的场景、现场约束、任务 SOP、MVP、异常流程和验收草案；仍标记为假设或未知的内容不得直接写成规格事实。
 - `team-spec/config.yml`（如果存在），用于确定统一语言设置。
 - 现有 `team-spec/CONTEXT.md` 和 `team-spec/decisions/`，如果项目已有跨需求产品语境或产品决策记录。
@@ -168,7 +170,7 @@ triggers:
 
 ## 追问顺序
 
-除非对话中有更高优先级，否则按这个顺序推进：
+重构需求优先确认真实维护痛点、需要保留的行为、可验证的结构收益和迁移边界。将改变产品行为的提议单列待决。其他需求可按以下顺序推进：
 
 1. 问题：这个需求由什么用户痛点、业务机会或产品判断触发？
 2. 用户：谁遇到问题，谁使用方案，谁运营或审批？

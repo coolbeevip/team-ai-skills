@@ -31,9 +31,7 @@ class ConfigInitTests(unittest.TestCase):
             "skills/product/team-spec-review/SKILL.md",
             "skills/product/team-spec-to-prd/SKILL.md",
             "skills/delivery/team-prd-to-brief/SKILL.md",
-            "skills/tech-debt/team-tech-debt-analyze/SKILL.md",
-            "skills/tech-debt/team-tech-debt-refine/SKILL.md",
-            "skills/tech-debt/team-tech-debt-review/SKILL.md",
+            "skills/codebase/team-codebase-refactor/SKILL.md",
             "skills/harness/team-archive-distill/SKILL.md",
             "skills/writing/team-writing-style/SKILL.md",
         ]

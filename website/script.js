@@ -25,8 +25,8 @@ const translations = {
     workflowDescription: "技能不是孤立菜单。每条路径都明确上游输入、阶段产物和下一位接棒者。",
     routeProduct: "产品需求",
     routeProductNote: "从规格到一个 Spec PR / MR",
-    routeDebt: "技术债",
-    routeDebtNote: "从证据到可提交修复",
+    routeRefactor: "重构建议",
+    routeRefactorNote: "从源码证据到重构规格",
     routeCodebase: "代码库理解",
     routeCodebaseNote: "项目分析报告与 README",
     skillsIndex: "技能索引",
@@ -40,7 +40,6 @@ const translations = {
     filterProduct: "产品",
     filterCodebase: "代码库",
     filterDelivery: "交付",
-    filterDebt: "技术债",
     filterWriting: "写作",
     filterArchive: "归档提炼",
     resultCount: "显示 {count} / {total} 项技能",
@@ -82,8 +81,8 @@ const translations = {
     workflowDescription: "Skills are not an isolated menu. Every route defines its upstream input, stage artifact, and next handoff.",
     routeProduct: "Product delivery",
     routeProductNote: "From specification to one Spec PR or MR",
-    routeDebt: "Technical debt",
-    routeDebtNote: "From evidence to commit-sized remediation",
+    routeRefactor: "Refactoring",
+    routeRefactorNote: "From source evidence to a refactoring spec",
     routeCodebase: "Codebase understanding",
     routeCodebaseNote: "Project reports and READMEs",
     skillsIndex: "SKILL INDEX",
@@ -97,7 +96,6 @@ const translations = {
     filterProduct: "Product",
     filterCodebase: "Codebase",
     filterDelivery: "Delivery",
-    filterDebt: "Tech debt",
     filterWriting: "Writing",
     filterArchive: "Archive",
     resultCount: "Showing {count} of {total} skills",
@@ -123,7 +121,6 @@ const categoryLabels = {
     product: "产品定义",
     codebase: "代码库理解",
     delivery: "交付执行",
-    "tech-debt": "技术债治理",
     writing: "写作规范",
     harness: "归档提炼"
   },
@@ -132,7 +129,6 @@ const categoryLabels = {
     product: "Product definition",
     codebase: "Codebase understanding",
     delivery: "Delivery execution",
-    "tech-debt": "Technical debt",
     writing: "Writing standards",
     harness: "Archive distillation"
   }
@@ -143,7 +139,6 @@ const categoryOrder = [
   "product",
   "codebase",
   "delivery",
-  "tech-debt",
   "writing",
   "harness"
 ];

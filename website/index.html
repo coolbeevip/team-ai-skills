@@ -86,8 +86,8 @@
           </div>
         </div>
         <div class="hero-stats">
-          <div><strong data-skill-count>25</strong><span data-i18n="skillStatLabel">项技能</span></div>
-          <div><strong data-domain-count>7</strong><span data-i18n="domainStatLabel">个领域</span></div>
+          <div><strong data-skill-count>22</strong><span data-i18n="skillStatLabel">项技能</span></div>
+          <div><strong data-domain-count>6</strong><span data-i18n="domainStatLabel">个领域</span></div>
           <div><strong>2</strong><span data-i18n="agentStatLabel">种 Agent</span></div>
         </div>
       </aside>
@@ -118,18 +118,19 @@
           </div>
         </article>
 
-        <article class="workflow-route route-debt" data-reveal data-reveal-delay="1">
+        <article class="workflow-route route-refactor" data-reveal data-reveal-delay="1">
           <div class="route-label">
             <div>
-              <h3 data-i18n="routeDebt">技术债</h3>
-              <p data-i18n="routeDebtNote">从证据到可提交修复</p>
+              <h3 data-i18n="routeRefactor">重构建议</h3>
+              <p data-i18n="routeRefactorNote">从源码证据到重构规格</p>
             </div>
           </div>
-          <div class="route-steps" aria-label="Technical debt workflow">
-            <span title="team-tech-debt-analyze">Analyze</span>
-            <span title="team-tech-debt-refine">Refine</span>
-            <span title="team-tech-debt-review">Review</span>
-            <span title="team-tech-debt-to-tasks">Tasks</span>
+          <div class="route-steps" aria-label="Refactoring workflow">
+            <span title="team-codebase-refactor">Analyze</span>
+            <span title="team-spec-refine">Refine</span>
+            <span title="team-spec-review">Review</span>
+            <span title="team-spec-to-prd">PRD</span>
+            <span title="team-prd-to-tasks">Tasks</span>
             <span title="team-task-implement / team-task-batch-implement">Implement</span>
             <span title="team-task-verify">Verify</span>
             <span title="team-spec-create-pr-github / team-spec-create-mr-gitlab">PR/MR</span>
@@ -171,7 +172,6 @@
             <button type="button" class="filter-button" data-category="product" aria-pressed="false" data-i18n="filterProduct">产品</button>
             <button type="button" class="filter-button" data-category="codebase" aria-pressed="false" data-i18n="filterCodebase">代码库</button>
             <button type="button" class="filter-button" data-category="delivery" aria-pressed="false" data-i18n="filterDelivery">交付</button>
-            <button type="button" class="filter-button" data-category="tech-debt" aria-pressed="false" data-i18n="filterDebt">技术债</button>
             <button type="button" class="filter-button" data-category="writing" aria-pressed="false" data-i18n="filterWriting">写作</button>
             <button type="button" class="filter-button" data-category="harness" aria-pressed="false" data-i18n="filterArchive">归档提炼</button>
           </div>
@@ -214,7 +214,7 @@
         │   └── T002-filter-ui.md
         ├── DELIVERY.md
         └── STATUS.md</pre>
-        <div class="terminal-foot"><span data-i18n="terminalFoot">可追溯 / 可评审 / 可恢复</span><span>[ <span data-skill-summary>25 项技能 / 7 个领域</span> ]</span></div>
+        <div class="terminal-foot"><span data-i18n="terminalFoot">可追溯 / 可评审 / 可恢复</span><span>[ <span data-skill-summary>22 项技能 / 6 个领域</span> ]</span></div>
       </div>
     </section>
 

@@ -13,6 +13,7 @@
 - `skills/config/`：跨流程运行时配置职责，包括 `team-spec/config.yml` 的初始化、校验和增量补全。
 - `skills/config/team-config-init/`：用于集中创建、校验和安全补全语言、版本控制、访问策略及写作风格入口配置。
 - `skills/codebase/`：负责项目分析报告、源码走读和 README 编写。
+- `skills/codebase/team-codebase-refactor/`：生成详细重构建议书，供同一 slug 的规格细化使用。
 - `skills/codebase/team-codebase-report/`：生成一个离线 HTML 报告，从业务场景讲到系统实现与架构改进。
 - `skills/codebase/team-codebase-readme/`：用于为团队自行开发和维护的项目创建、审阅和优化 `README.md`。
 - `skills/delivery/`：交付执行职责，包括 PRD 评审简报、Task 拆解、实现、验证和 Spec 级远端交付。
@@ -25,11 +26,6 @@
 - `skills/delivery/team-spec-create-issue-gitlab/`：用于把完整 Spec 创建或同步为一个 GitLab Issue，Tasks 作为 checklist。
 - `skills/delivery/team-spec-create-pr-github/`：用于推送 Spec 共享分支并为全部 Task commits 创建一个 GitHub Pull Request。
 - `skills/delivery/team-spec-create-mr-gitlab/`：用于推送 Spec 共享分支并为全部 Task commits 创建一个 GitLab Merge Request。
-- `skills/tech-debt/`：技术债治理职责，包括技术债分析、细化、评审和工程拆解。
-- `skills/tech-debt/team-tech-debt-analyze/`：用于对项目或模块进行只读技术债分析，输出证据化债务候选清单。
-- `skills/tech-debt/team-tech-debt-refine/`：用于把模糊技术债诉求细化为可评审规格。
-- `skills/tech-debt/team-tech-debt-review/`：用于评审技术债风险、优先级和可执行性。
-- `skills/tech-debt/team-tech-debt-to-tasks/`：用于把已评审技术债拆解为工程 Task。
 - `skills/harness/`：从已归档 spec 中提炼跨需求知识到全局上下文，独立于主线交付流程。
 - `skills/harness/team-archive-distill/`：用于以既有全局上下文为首要依据，从指定归档沉淀跨需求知识到 `team-spec/CONTEXT.md`；列出冲突并建议以既有上下文为准。
 - `skills/writing/`：跨产品、代码库、交付和技术债流程复用的写作职责，包括公共语言风格和代码注释规范。
@@ -47,13 +43,13 @@
 
 技能运行时，所有产物应统一写入目标项目根目录下的 `team-spec/`。`team-spec/active/` 是所有尚未归档需求的集合，不再表示唯一活跃需求；单个需求工作区必须放在 `team-spec/active/{slug}/`。`team-spec/archive/` 保存已完成、废弃或暂停的历史需求。
 
-- `team-spec/CONTEXT.md`：跨多个需求复用的全局上下文，包括规范术语、角色、通用流程、业务规则和工程约束。需求与技术债细化技能只读；由 `team-archive-distill` 结合指定归档沉淀，冲突项列出并建议以既有上下文为准，不自动覆盖。
+- `team-spec/CONTEXT.md`：跨多个需求复用的全局上下文，包括规范术语、角色、通用流程、业务规则和工程约束。需求细化和重构分析技能只读；由 `team-archive-distill` 结合指定归档沉淀，冲突项列出并建议以既有上下文为准，不自动覆盖。
 - `team-spec/STYLE.md`：可选的项目级公共写作风格，约束文档、用户可见说明和代码注释；路径由 `team-spec/config.yml` 的 `writing_style.guide` 指定。
 - `team-spec/decisions/`：跨多个需求长期有效的产品决策记录，仅在决策影响后续多个需求且反悔成本较高时创建。
-- `team-spec/active/{slug}/spec/`：单个需求的规格阶段产物，包括可选的机器人场景发现文档 `discovery.md`，以及 `CONTEXT.md`、`decisions/`、`refine.md`、`reviews.md`。
+- `team-spec/active/{slug}/spec/`：单个需求的规格阶段产物，包括可选的重构建议书 `refactor-brief.md`、机器人场景发现文档 `discovery.md`，以及 `CONTEXT.md`、`decisions/`、`refine.md`、`reviews.md`。
 - `team-spec/active/{slug}/concept/`：单个产品或产品体系的概念阶段产物，默认白皮书为 `whitepaper.md`，作为规格细化和后续 PRD 的上游输入。
 - `team-spec/active/{slug}/prd/`：单个需求的 PRD 固化产物，是需求到工程的正式交接边界，包括 `prd.md` 与可选 `brief.md`。
-- `team-spec/active/{slug}/tasks/`：单个需求 PRD 或技术债规格拆解后的工程 Task。
+- `team-spec/active/{slug}/tasks/`：单个需求 PRD 拆解后的工程 Task。
 - `team-spec/active/{slug}/DELIVERY.md`：可选的 Spec 级交付记录，包括共享分支、远端 Issue、Task/commit 映射和 PR/MR；不得加入产品代码 commit。
 - `team-spec/active/{slug}/design/`：单个需求的可选功能设计说明书，默认文件为 `functional-design.md`。当前技能库不提供通用功能设计生成技能；该文件由用户或团队另行提供时，下游 Task 拆解、实现和验证必须读取，但不得因文件不存在而阻塞已 ready 的 PRD。
 - `team-spec/active/{slug}/STATUS.md`：可选状态文件，只记录整个工作区的生命周期状态，不记录阶段评审结果或单个 Task 的交付状态。
@@ -63,7 +59,7 @@
 
 所有机器可读状态使用小写 kebab-case。状态按写入对象分为三类，不得混用：
 
-1. 工作区生命周期状态：写入 `team-spec/active/{slug}/STATUS.md`。产品需求链路使用 `concept-drafting`、`concept-review`、`concept-ready`、`refining`、`spec-ready`、`prd-ready`、`implementing`、`paused`、`blocked`；技术债链路使用 `debt-analyzed`、`debt-refining`、`debt-ready`、`implementing`、`paused`、`blocked`。
+1. 工作区生命周期状态：写入 `team-spec/active/{slug}/STATUS.md`。需求链路使用 `concept-drafting`、`concept-review`、`concept-ready`、`refining`、`spec-ready`、`prd-ready`、`implementing`、`paused`、`blocked`。
 2. 阶段评审结果：写入 `team-spec/active/{slug}/spec/reviews.md` 或其他阶段报告，不写入工作区 `STATUS.md`。统一使用 `ready`、`needs-refinement`、`blocked`。
 3. Task 状态：写入对应 Task 文件，不写入工作区 `STATUS.md`。统一使用 `draft`、`implementing`、`needs-changes`、`blocked`、`verified`、`committed`。`pr-created`、`mr-created` 不属于 Task 状态；Spec 级远端信息写入 `DELIVERY.md`。
 
@@ -105,7 +101,6 @@
 - 所有技能名必须以 `team-` 开头。
 - 产品规格类技能使用 `team-spec-` 前缀，例如 `team-spec-refine`。
 - 交付执行类技能按输入和聚合边界使用 `team-prd-`、`team-task-` 或 `team-spec-` 前缀，例如 `team-prd-to-tasks`、`team-task-implement`、`team-spec-create-pr-github`。
-- 技术债类技能使用 `team-tech-debt-` 前缀，例如 `team-tech-debt-refine`。
 - 归档决策提炼类技能使用 `team-archive-` 前缀，例如 `team-archive-distill`。
 - 跨流程写作类技能使用 `team-writing-` 前缀，例如 `team-writing-style`。
 - 必需技能文件命名为 `SKILL.md`。
@@ -144,7 +139,7 @@
 - 提交前执行 `rtk python3 scripts/check_vendored_common.py --check`，确保所有 vendored `_team_common.py` 与根目录源文件一致。
 - 根目录 `scripts/check_vendored_common.py` 只用于仓库维护；技能 `SKILL.md` 中不得把它写成业务项目运行时依赖。
 - `_team_common.py` 只放跨技能稳定基础能力，例如 HTTP 请求、`no_proxy` 处理、请求调试输出和通用错误包装；不要放 Task、Issue、PR、MR 的业务流程逻辑。
-- 分支准备脚本以 `skills/delivery/team-task-implement/scripts/prepare_spec_branch.py` 为源，批量实现技能携带同名副本；修改源后同步副本，回归测试检查一致性。产品/技术债来源解析保留在各远端脚本中，用跨平台场景回归保证一致，不放入 `_team_common.py`。
+- 分支准备脚本以 `skills/delivery/team-task-implement/scripts/prepare_spec_branch.py` 为源，批量实现技能携带同名副本；修改源后同步副本，回归测试检查一致性。PRD 来源解析保留在各远端脚本中，用跨平台场景回归保证一致，不放入 `_team_common.py`。
 
 最小 frontmatter 示例：
 

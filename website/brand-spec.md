@@ -86,5 +86,5 @@ The ground includes a fixed atmospheric layer: broad, low-contrast navy glows, o
 
 - `index.html`, `styles.css`, and `script.js` implement the production site.
 - The skill index is generated from `skills/*/*/SKILL.md` into `skills-data.js`; website copy must not maintain a separate manual skill list.
-- Product, delivery, codebase, technical-debt, config, writing, and archive-distillation domains are represented through the generated skill index rather than a separate graphic capability section.
+- Product, delivery, codebase, config, writing, and archive-distillation domains are represented through the generated skill index rather than a separate graphic capability section.
 - GitHub Pages regenerates skill data before publishing.
