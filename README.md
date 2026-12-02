@@ -93,7 +93,7 @@ team-tech-debt-analyze
 
 ### 代码库理解与说明
 
-使用 `team-codebase-report` 为工程师生成 `design/engineering.html`，从真实输入追到实现分支、架构取舍与验证结果。后续可围绕原报告继续走读源码。
+使用 `team-codebase-report` 为工程师和 AI 生成 `design/engineering.html`，按 SPKDS 六个认知层次、18 章串联业务规则、系统实现与验证依据。后续可围绕原报告继续走读源码。
 
 `team-codebase-readme` 独立维护项目 README。
 
@@ -121,7 +121,7 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 
 从代码和仓库事实中提取可追溯知识，并转化为开发者、业务或项目访问者需要的说明。
 
-- `team-codebase-report`：生成有源码依据的单页分析报告，核对文档偏差、模块边界并提出架构层优化建议。
+- `team-codebase-report`：生成可双向追溯的软件项目工程知识文档（SPKDS），按源码核实能力、约束与演进分析。
 - `team-codebase-readme`：为团队自有项目创建、审阅和优化准确、易扫描的 README。
 
 ### 交付执行

@@ -14,15 +14,28 @@ const width = () => main.getBoundingClientRect().width;
 const expanded = width();
 const fits = () => document.documentElement.scrollWidth === document.documentElement.clientWidth;
 const beside = sidebar.open && sidebar.getBoundingClientRect().right <= main.getBoundingClientRect().left;
+const branch = sidebar.querySelector('a[href="#module-design"]').closest('li');
+const arrow = branch.querySelector(':scope > button');
+const childList = branch.querySelector(':scope > ul');
+const deepLink = branch.querySelector(':scope > a').getAttribute('aria-current') === 'location' &&
+  arrow?.getAttribute('aria-expanded') === 'true' &&
+  [...sidebar.querySelectorAll('nav button')].filter(b => b !== arrow).every(b => b.getAttribute('aria-expanded') === 'false');
+const leaf = [...sidebar.querySelectorAll('nav > ul > li')].every(row =>
+  !!row.querySelector(':scope > button') === !!row.querySelector(':scope > ul a'));
+arrow.click();
+const collapsed = childList.hidden && location.hash === '#module-design';
 toggle.click();
-const gained = !sidebar.open && width() > expanded && fits();
+const gained = !sidebar.open && width() > expanded && sidebar.offsetWidth <= 48 && fits();
 toggle.click();
+const restored = childList.hidden;
+branch.querySelector(':scope > a').click();
+const chapterOpened = !childList.hidden;
 const links = [...sidebar.querySelectorAll('nav a')];
 const jump = links.length > 0 && links.every(a => {
   a.click();
   return location.hash === a.hash && document.getElementById(a.hash.slice(1));
 });
-const modules = [...main.querySelectorAll('article[data-capability]')];
+const modules = [...main.querySelectorAll('article[data-module]')];
 const hierarchy = [...main.querySelectorAll('section[id]')].every(section => {
   const item = [...sidebar.querySelectorAll('nav > ul > li')].find(li =>
     li.querySelector(':scope > a')?.hash === '#' + section.id);
@@ -45,15 +58,8 @@ const visible = modules.every(article => {
 const evidence = [...main.querySelectorAll('details')].every(d =>
   d.matches('.sources') && d.querySelector('a[href]') && !d.querySelector('figure,h2,h3,table,article,section'));
 window.scrollTo(0, 0);
-const rect = selector => main.querySelector(selector)?.getBoundingClientRect();
-const besideOnScreen = (a, b) => a && b && a.right <= b.left + 1 && b.top < a.bottom && a.top < b.bottom && Math.max(a.top, b.top) < innerHeight;
-const path = rect('.trace ol');
-const branches = rect('.trace table');
-const templateLayout = !__TEMPLATE__ || (
-  besideOnScreen(rect('.debug-bench #entry'), rect('.debug-bench #trace')) &&
-  path && branches && path.bottom <= branches.top + 1
-);
-document.body.dataset.layoutCheck = templateLayout && beside && gained && sidebar.open && width() === expanded && jump && hierarchy && visible && evidence && fits() ? 'pass' : 'fail';
+const templateLayout = !__TEMPLATE__ || main.querySelectorAll('section[data-spkds]').length === 18;
+document.body.dataset.layoutCheck = deepLink && leaf && collapsed && restored && chapterOpened && templateLayout && beside && gained && sidebar.open && width() === expanded && jump && hierarchy && visible && evidence && fits() ? 'pass' : 'fail';
 </script>"""
 
 
@@ -70,12 +76,10 @@ def main():
         sections = re.findall(r'<section[^>]* id="([^"]+)"', template)
         links = []
         for section in sections:
-            children = '<ul><li><a href="#billing">Billing</a></li></ul>' if section == "investigation" else ""
+            children = '<ul><li><a href="#billing">Billing</a></li></ul>' if section == "module-design" else ""
             links.append(f'<li><a href="#{section}">{section}</a>{children}</li>')
         fields.update(language="en", chapter_links="<ul>" + "".join(links) + "</ul>",
-                      content_styles="", numbered_call_path="<ol><li>Load invoice</li></ol>",
-                      branch_table="<table><tr><td>Invoice found</td></tr></table>",
-                      capabilities_by_question='<article id="billing" data-capability="billing"><h3>Billing</h3>'
+                      content_styles="", module_design='<article id="billing" data-module="billing"><h3>Billing</h3>'
                                                '<figure><svg data-uml="state" viewBox="0 0 100 40">'
                                                '<text x="5" y="20">Paid</text></svg></figure></article>')
         html = re.sub(r"\{\{(\w+)\}\}", lambda m: fields[m[1]], template)
@@ -86,7 +90,7 @@ def main():
             result = subprocess.run([
                 args.browser, "--headless", "--disable-gpu", "--disable-background-networking",
                 "--no-first-run", f"--user-data-dir={directory}/profile",
-                f"--window-size={width},900", "--dump-dom", path.as_uri(),
+                f"--window-size={width},900", "--dump-dom", path.as_uri() + "#module-design",
             ], check=True, capture_output=True, text=True, timeout=30)
             if not re.search(r'<body\b[^>]* data-layout-check="pass"', result.stdout):
                 parser.exit(1, f"Failed desktop index interaction at {width}px\n")

@@ -100,36 +100,19 @@ class ScriptSafetyTests(unittest.TestCase):
         self.assertEqual(1, len(limit_warnings))
         self.assertLess(summary["repo_size"]["directories"], 6)
 
-    def test_todo_markers_do_not_echo_line_prefix_or_secret_values(self) -> None:
-        markers = SCANNER.extract_todo_markers(
-            "API_TOKEN=super-secret # TODO rotate value later\n"
-            "# FIXME password=hunter2 before release\n"
-            "# TODO Authorization: Bearer opaque-access-token\n"
-            "# HACK token is natural-language-secret\n"
-            '# XXX password="hunter 2" before release\n'
-            "# FIXME OPENAI_API_KEY=provider-secret\n"
-            "# FIXME AWS_SECRET_ACCESS_KEY=aws-secret-value\n"
-            "# HACK GITHUB_TOKEN=github-secret-value\n"
-            "# XXX clientSecret=camel-secret-value\n"
-            "# TODO update tokenizer model\n",
-            ".env",
-            10,
-        )
-
-        rendered = "\n".join(item["text"] for item in markers)
-        self.assertNotIn("super-secret", rendered)
-        self.assertNotIn("hunter2", rendered)
-        self.assertNotIn("API_TOKEN", rendered)
-        self.assertNotIn("opaque-access-token", rendered)
-        self.assertNotIn("natural-language-secret", rendered)
-        self.assertNotIn("hunter 2", rendered)
-        self.assertNotIn("provider-secret", rendered)
-        self.assertNotIn("aws-secret-value", rendered)
-        self.assertNotIn("github-secret-value", rendered)
-        self.assertNotIn("camel-secret-value", rendered)
-        self.assertIn("TODO: rotate value later", rendered)
-        self.assertIn("TODO: update tokenizer model", rendered)
-        self.assertEqual(8, rendered.count("[REDACTED: sensitive content]"))
+    def test_scanner_ignores_documents_and_comment_content(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs").mkdir()
+            (root / "docs/example.py").write_text("unused()")
+            (root / "README.md").write_text("GET /invented")
+            source = root / "service.py"
+            source.write_text("run()")
+            args = SimpleNamespace(repo_path=root, exclude=[], max_files=10)
+            before = SCANNER.scan_repo(args)
+            source.write_text('"""GET /invented"""\n# TODO enable redis\nrun()')
+            self.assertEqual(before, SCANNER.scan_repo(args))
+            self.assertEqual(["service.py"], before["source_paths"])
 
     def test_archive_workspace_is_staged_before_becoming_visible(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

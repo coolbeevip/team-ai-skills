@@ -30,52 +30,150 @@
     main section { scroll-margin-top: 24px }
     main p { max-width: 80ch }
     figure { margin-inline: 0 }
-    article[data-capability] { padding-block: 1rem; border-top: 1px solid var(--rule) }
-    article[data-capability] > h3 { margin-block: 0 .3rem }
+    article:is([data-capability], [data-module]) { padding-block: 1rem; border-top: 1px solid var(--rule) }
+    article:is([data-capability], [data-module]) > h3 { margin-block: 0 .3rem }
     main details.sources > summary { width: fit-content; cursor: pointer; color: var(--accent) }
-    article[data-capability] figure { overflow-x: auto }
+    article:is([data-capability], [data-module]) figure { overflow-x: auto }
     .scroll { overflow-x: auto }
     img, svg { max-width: 100% }
     pre { white-space: pre-wrap; overflow-wrap: anywhere }
     main :is(h1, h2) { color: var(--accent) }
     main th { background: var(--tint) }
     .bench-title h1 { margin: 0 }
-    .debug-bench { display:grid; grid-template-columns:minmax(12rem,1fr) minmax(0,2fr); border:1px solid var(--rule); align-items:stretch }
-    .debug-bench > section { padding:1rem; min-width:0 }
-    .debug-bench #entry { background:var(--tint); border-right:1px solid var(--rule) }
-    .debug-bench h2 { font-size:1.05rem; margin-top:0 }
-    .trace { display:grid; gap:1rem }
-    .trace ol { padding:.8rem .8rem .8rem 2.6rem; background:var(--ink); color:var(--page); margin:0; font: .94rem/1.8 ui-monospace,monospace; overflow-wrap:anywhere }
-    .trace table { width:100%; border-collapse:collapse }
-    .trace :is(td,th) { text-align:left; border-bottom:1px solid var(--rule); padding:.4rem }
     {{content_styles}}
     main h2 { border-bottom: 1px solid var(--ink); padding-bottom: .3em }
     .decision-band { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1rem; align-items:start; margin-block:2.5rem }
     .decision-band > * { grid-column:span 8; min-width:0 }
     .decision-band > h2 { grid-column:span 4 }
     .decision-band { background:var(--tint); padding:1.4rem }
-    @media(max-width:800px){body{display:block}.index{position:static;height:auto;padding:.5rem 1rem}.index[open]{width:auto}.index nav{max-height:10rem;overflow:auto}main{padding:1rem}.debug-bench,.decision-band{display:block;min-height:auto}.scroll{max-width:100%}table{overflow-wrap:anywhere}}
+    @media(max-width:800px){body{display:block}.index{position:static;height:auto;padding:.5rem 1rem}.index[open]{width:auto}.index nav{max-height:10rem;overflow:auto}main{padding:1rem}.decision-band{display:block;min-height:auto}.scroll{max-width:100%}table{overflow-wrap:anywhere}}
+
+    .index:not([open]) { width: 2.5rem; padding-inline: 0; overflow: hidden }
+    .index summary { position: sticky; top: 0; z-index: 1; background: var(--sidebar); list-style: none; display: flex; align-items: center; justify-content: space-between }
+    .index summary::-webkit-details-marker { display: none }
+    .index summary::after { content: '‹'; font: 1.4rem/1 system-ui }
+    .index:not([open]) summary { justify-content: center }
+    .index:not([open]) summary span { display: none }
+    .index:not([open]) summary::after { content: '›' }
+    .index nav > ul > li { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr); align-items: baseline }
+    .index nav > ul > li > a { grid-column: 2; padding-inline: .25rem }
+    .index nav > ul > li > ul { grid-column: 2; margin-left: .25rem }
+    .index nav button { border: 0; background: transparent; color: inherit; cursor: pointer; min-height: 1.8rem; font-size: 1rem }
+    .index nav button::before { content: '▸' }
+    .index nav button[aria-expanded="true"]::before { content: '▾' }
+    .index a[aria-current="location"] { background: var(--tint); box-shadow: inset 2px 0 var(--accent) }
     @media print{@page{size:A4;margin:16mm}body{display:block}.index{display:none}main{padding:0;max-width:none}figure,tr{break-inside:avoid}.scroll{overflow:visible}h2,h3{break-after:avoid}}
   </style>
 </head>
 <body>
   <details class="index" open>
-    <summary>{{index_label}}</summary>
+    <summary><span>{{index_label}}</span></summary>
     <nav aria-label="{{index_label}}">{{chapter_links}}</nav>
   </details>
   <main>
-    <header class="bench-title"><h1>{{title}}</h1><p>{{reader_question}}</p></header>
-    <div class="debug-bench">
-      <section id="entry"><h2>{{entry_title}}</h2>{{entry_and_observed_result}}</section>
-      <section id="trace"><h2>{{trace_title}}</h2>
-        <div class="trace">{{numbered_call_path}}{{branch_table}}</div>
-      </section>
-    </div>
-    <section id="investigation"><h2>{{investigation_title}}</h2>{{capabilities_by_question}}</section>
-    <section class="decision-band" id="assessment"><h2>{{assessment_title}}</h2>{{change_and_verification}}</section>
-    <section id="verification"><h2>{{verification_title}}</h2>{{verification_evidence}}</section>
-    <section id="documentation"><h2>{{documentation_title}}</h2>{{document_code_comparison}}</section>
+    <header class="bench-title"><h1>{{title}}</h1><p>{{analysis_baseline}}</p></header>
+    <section id="project-overview" data-spkds="01"><h2>01 项目概览</h2>{{project_overview}}</section>
+    <section id="business-overview" data-spkds="02"><h2>02 业务全景</h2>{{business_overview}}</section>
+    <section id="domain-model" data-spkds="03"><h2>03 领域模型与业务规则</h2>{{domain_model}}</section>
+    <section id="system-architecture" data-spkds="04"><h2>04 系统架构</h2>{{system_architecture}}</section>
+    <section id="module-design" data-spkds="05"><h2>05 模块设计与职责边界</h2>{{module_relationship_figure}}{{module_design}}</section>
+    <section id="technology-stack" data-spkds="06"><h2>06 技术栈与依赖体系</h2>{{technology_stack}}</section>
+    <section id="business-flows" data-spkds="07"><h2>07 核心业务链路</h2>{{business_flows}}</section>
+    <section id="core-mechanisms" data-spkds="08"><h2>08 核心技术机制</h2>{{core_mechanisms}}</section>
+    <section id="data-architecture" data-spkds="09"><h2>09 数据架构</h2>{{data_architecture}}</section>
+    <section id="interfaces-and-integration" data-spkds="10"><h2>10 接口与集成</h2>{{interfaces_and_integration}}</section>
+    <section id="architecture-decisions" data-spkds="11"><h2>11 架构决策与设计权衡</h2>{{architecture_decisions}}</section>
+    <section id="codebase-guide" data-spkds="12"><h2>12 代码库与工程走读</h2>{{codebase_guide}}</section>
+    <section id="engineering-conventions" data-spkds="13"><h2>13 开发规范与扩展机制</h2>{{engineering_conventions}}</section>
+    <section id="testing-and-quality" data-spkds="14"><h2>14 测试与质量保障</h2>{{testing_and_quality}}</section>
+    <section id="build-and-deployment" data-spkds="15"><h2>15 构建、部署与配置</h2>{{build_and_deployment}}</section>
+    <section id="runtime-and-observability" data-spkds="16"><h2>16 运行机制与可观测性</h2>{{runtime_and_observability}}</section>
+    <section id="constraints-and-invariants" data-spkds="17"><h2>17 安全、约束与系统不变量</h2>{{constraints_and_invariants}}</section>
+    <section id="engineering-assessment" data-spkds="18"><h2>18 工程现状与演进分析</h2>{{engineering_assessment}}</section>
     <footer>{{analysis_scope}}</footer>
   </main>
+
+<script>
+(() => {
+  const sidebar = document.querySelector('.index');
+  const rail = sidebar.querySelector('summary');
+  const english = document.documentElement.lang.startsWith('en');
+  function labelRail() {
+    const text = sidebar.open ? (english ? 'Collapse contents' : '收起目录') : (english ? 'Expand contents' : '展开目录');
+    rail.setAttribute('aria-label', text);
+    rail.title = text;
+  }
+  labelRail();
+  let savedScroll = 0;
+  rail.addEventListener('click', () => {
+    if (sidebar.open) savedScroll = sidebar.scrollTop;
+  });
+  sidebar.addEventListener('toggle', () => {
+    labelRail();
+    if (sidebar.open) sidebar.scrollTop = savedScroll;
+  });
+
+  const groups = new Map();
+  const links = new Map();
+  for (const row of sidebar.querySelectorAll('nav > ul > li')) {
+    const heading = row.querySelector(':scope > a');
+    const list = row.querySelector(':scope > ul');
+    if (!heading) continue;
+    for (const link of row.querySelectorAll('a[href^="#"]')) links.set(link.hash, link);
+    if (!list || !list.querySelector('a')) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    list.id = 'toc-children-' + heading.hash.slice(1);
+    button.setAttribute('aria-controls', list.id);
+    button.setAttribute('aria-label', (english ? 'Toggle subsections: ' : '展开或收起小节：') + heading.textContent);
+    row.prepend(button);
+    function expand(open) {
+      list.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+    groups.set(row, expand);
+    expand(false);
+    button.addEventListener('click', () => expand(list.hidden));
+  }
+
+  let current;
+  function select(link, reveal = true) {
+    if (!link) return;
+    current?.removeAttribute('aria-current');
+    current = link;
+    link.setAttribute('aria-current', 'location');
+    if (reveal) groups.get(link.closest('nav > ul > li'))?.(true);
+  }
+  function selectTarget() {
+    const target = document.getElementById(location.hash.slice(1));
+    const chapter = target?.closest('section[data-spkds]');
+    select(links.get(location.hash) || (chapter && links.get('#' + chapter.id)) || links.values().next().value);
+  }
+  selectTarget();
+  window.addEventListener('hashchange', selectTarget);
+  sidebar.querySelector('nav').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link) select(link);
+  });
+  const targets = [...document.querySelectorAll('main [id]')].filter(node => links.has('#' + node.id));
+  let previousY = window.scrollY;
+  let pending = false;
+  window.addEventListener('scroll', () => {
+    if (pending || window.scrollY === previousY) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      previousY = window.scrollY;
+      let active = targets[0];
+      for (const node of targets) {
+        if (node.getBoundingClientRect().top > 48) break;
+        active = node;
+      }
+      const next = active && links.get('#' + active.id);
+      if (next && next !== current) select(next);
+    });
+  }, {passive: true});
+})();
+</script>
 </body>
 </html>

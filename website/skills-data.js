@@ -125,10 +125,12 @@ window.SRT_SKILLS = Object.freeze([
     "name": "team-codebase-report",
     "category": "codebase",
     "description": {
-      "zh": "为工程师生成单页源码走读报告，沿真实入口解释业务模块、执行分支、架构取舍和验证依据。",
-      "en": "Generate an offline engineering walkthrough of a codebase, tracing core capabilities from entry points to observable results."
+      "zh": "为人和 AI 建立可追溯的软件项目工程知识文档，覆盖业务、架构、机制、工程、运行与演进。",
+      "en": "Build evidence-based software project knowledge documentation (SPKDS) for engineers and agents."
     },
     "triggers": [
+      "建立软件项目工程知识库",
+      "generate SPKDS documentation",
       "帮我分析这个项目",
       "生成代码库架构报告",
       "检查报告是否遗漏核心业务模块",
