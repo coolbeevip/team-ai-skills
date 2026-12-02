@@ -162,6 +162,26 @@ window.SRT_SKILLS = Object.freeze([
     "version": "0.9.1"
   },
   {
+    "name": "team-codebase-refactor",
+    "category": "codebase",
+    "description": {
+      "zh": "分析代码库或模块的技术债、重复实现与维护成本，输出含方案取舍、迁移顺序和验收标准的重构建议书，并复查已实施批次。",
+      "en": "Assess architectural debt, prioritize refactoring, and write or review an evidence-based migration brief."
+    },
+    "triggers": [
+      "分析技术债并给出重构建议",
+      "看看代码库哪里值得重构",
+      "梳理模块依赖和重复实现",
+      "编写详细的重构建议文档",
+      "复查重构批次并更新建议",
+      "起草技术重构需求",
+      "assess technical debt",
+      "find refactoring opportunities",
+      "draft a codebase refactoring brief"
+    ],
+    "version": "0.9.1"
+  },
+  {
     "name": "team-prd-to-brief",
     "category": "delivery",
     "description": {

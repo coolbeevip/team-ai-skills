@@ -72,6 +72,16 @@ def main():
         report_skill.write_text(ALLOWED, encoding="utf-8")
         result = run(report_skill)
         require(result.returncode == 0, "Engineering walkthrough should proceed directly", result)
+        refactor = workspace / "skills/team-codebase-refactor/SKILL.md"
+        refactor.parent.mkdir()
+        for instruction in ("重构实施计划采用隔离 Git worktree。", "在隔离 worktree 中迁移本批调用方。", "并行执行重构任务。"):
+            refactor.write_text(instruction, encoding="utf-8")
+            result = run(refactor)
+            require(result.returncode == 1 and "serial-refactor-branch" in result.stderr,
+                    "Conflicting refactoring execution rule accepted", result)
+        refactor.write_text("各批次在同一分支串行实施。示例模块支持并行处理请求。", encoding="utf-8")
+        result = run(refactor)
+        require(result.returncode == 0, "Serial migration or application concurrency rejected", result)
         result = run(skill, template)
         require(result.returncode == 0, "Explicit Markdown paths failed", result)
         result = run(workspace / "missing.md")

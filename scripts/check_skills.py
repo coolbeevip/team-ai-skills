@@ -40,6 +40,15 @@ DEPRECATED_RUNTIME_PATHS = {
 }
 DEPRECATED_BRANCH_TEMPLATE = "spec/{slug}"
 RUNTIME_CONTRACT_EXEMPT_SKILLS = {"team-config-init"}
+REFACTOR_PRINCIPLES = (
+    "Single Source of Truth",
+    "Canonical Implementation",
+    "Deep Modules",
+    "High Cohesion, Low Coupling",
+    "Locality of Change",
+    "Deletion over Accumulation",
+    "Enforceable Architecture",
+)
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, object], list[str]]:
@@ -222,6 +231,11 @@ def check_skill(path: Path) -> list[str]:
             errors.append(f"triggers must include at least 3 English phrases, found {en_count}")
 
     text = path.read_text(encoding="utf-8")
+    if name == "team-codebase-refactor":
+        framework = h2_section_text(text, "4. 判断框架") or ""
+        for criterion in (*REFACTOR_PRINCIPLES, "既有契约保持"):
+            if criterion not in framework:
+                errors.append(f"missing refactoring criterion: {criterion}")
     if "## 输入物" not in text:
         errors.append("missing ## 输入物 section")
     if "## 输出物" not in text:

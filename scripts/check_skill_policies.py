@@ -68,6 +68,12 @@ def main():
     compiled = [(name, re.compile(pattern), fix) for name, pattern, fix in RULES]
     for path in sorted(files):
         file_rules = compiled
+        if "team-codebase-refactor" in path.parts:
+            file_rules = compiled + [(
+                "serial-refactor-branch",
+                re.compile(r"重构实施计划采用隔离\s*(?:Git\s+)?worktree|在隔离\s*(?:Git\s+)?worktree\s*中迁移|(?:^|[。；，])\s*(?:可|应|必须)?并行(?:实施|执行)重构(?:批次|任务)", re.I),
+                "Schedule refactoring tasks serially on the shared slug branch.",
+            )]
         if "team-codebase-report" in path.parts:
             file_rules = compiled + [(
                 "engineering-report-selection",
