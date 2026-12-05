@@ -1,6 +1,6 @@
 ---
 name: team-task-batch-implement
-description: 在同一 Spec 分支批量实现多个 Task，开始前选择逐项确认或限定范围内自动提交。Batch implement tasks on one shared spec branch with an upfront choice between per-task review and bounded automatic local commits.
+description: 同一分支串行实现多个 Task，可逐项确认提交、自动提交或整批验证后留待审查。Batch implement tasks with per-task approval, automatic commits, or unstaged changes for batch review.
 license: PolyForm-Noncommercial-1.0.0
 metadata:
   author: coolbeevip
@@ -16,9 +16,9 @@ triggers:
 
 # Task 批量实现编排
 
-在同一个 `{slug}` 分支上按依赖顺序处理多个 Task。分支名严格等于 slug，不添加 `spec/` 或其他前缀。开始前确定 Task 范围并选择提交模式。每个 Task 都完整执行实现、独立验证并形成一个本地 commit；任何失败或暂停都保留可恢复边界。
+在同一个 `{slug}` 分支上按依赖顺序处理多个 Task。分支名严格等于 slug，不添加 `spec/` 或其他前缀。开始前确定 Task 范围并选择提交模式。每个 Task 均须独立验证；由用户选择逐项提交或在整批验证后审查累计改动。
 
-核心原则：一个 Spec 分支，多个 Task commits，最后一个 Spec PR/MR。
+进入远端交付前，所有必需 Task 均须独立提交。
 
 ## 触发边界
 
@@ -46,12 +46,12 @@ triggers:
 
 参考同 slug 的 PRD、规格、评审、上下文、决策、代码和测试。
 
-不同 slug 的 Task 不得进入同一批次。HITL、缺少验收、依赖未提交或已 `committed` 的 Task 不进入实现队列。
+不同 slug 的 Task 不得进入同一批次。HITL、缺少验收、批次外依赖未提交或已 `committed` 的 Task 不进入实现队列。
 
 ## 输出物
 
 - 依赖排序后的批量计划。
-- 每个已处理 Task 的实现、验证、所选模式的提交控制和独立 commit。
+- 每个已处理 Task 的实现、验证、所选模式的提交控制，以及本地 commit 或待审查的未暂存改动。
 - 可选汇总：`team-spec/active/{slug}/tasks/batch-implementation.md`。
 - 最终共享分支和剩余队列。
 
@@ -97,28 +97,25 @@ python3 {skill_dir}/scripts/prepare_spec_branch.py --slug {slug} --trunk-branch 
 
 ## 批量边界
 
-默认最多处理 3 个 Task。用户明确要求全部时可以更多，但仍逐个验证和提交。
+默认最多处理 3 个 Task。用户明确要求全部时可以更多，仍逐个独立验证。
 
-先展示 slug、分支、确定的 Task ID 与顺序、依赖、跳过和阻塞项、批量上限，并让用户选择：
+先展示 slug、分支、确定的 Task ID 与顺序、依赖、跳过和阻塞项、批量上限，列出以下三个选项。仅说“自动执行”时须明确是否提交：
 
 1. `🔍 逐 Task 确认`：每个 Task 验证后展示实际 diff，等待用户确认再提交。
-2. `🚀 批次自动执行`：授权本次已展示范围内的本地 Task commits；每个 Task 仍须独立验证和提交，正常完成后集中汇报。
+2. `🚀 批次自动执行并提交`：授权本次已展示范围内的本地 Task commits；每个 Task 仍须独立验证和提交，正常完成后集中汇报。
+3. `批次自动执行，不提交`：按顺序完成全部已选 Task 并逐项独立验证，保留未暂存改动，整批结束后展示差异和测试结果，由用户 review 后决定是否提交。
 
 用户在本次请求中已经明确指定 slug、Task 集合和模式时，展示核对后的队列即可采用，不重复询问。只指定模式或只说“批量实现”“全部完成”时，展示确定范围并等待用户选择或确认后再开始分支准备和实现；AFK 分类不能推断为自动模式。模式选择只对当前 slug、已展示的 Task 集合和本次批次有效；恢复中断批次时，只有范围和模式仍能从本次会话明确确认且没有范围变化，才可沿用，否则重新选择。新增 Task、改变已展示顺序或验收范围时停止并重新展示计划、取得模式选择。模式选择不授权 push、远端 Issue、PR 或 MR。
 
-每个 Task 严格执行：
+每项依次经过实现、独立验证、`verified`、实际差异检查。选项 1 等用户逐项确认后提交，选项 2 按批次授权逐项提交，选项 3 按下节保留现场。只有选项 2 授权自动创建本地 commit。
 
-```text
-team-task-implement
-→ team-task-verify
-→ verified
-→ inspect current diff and exact commit scope
-→ apply selected commit mode
-→ one local commit
-→ Task status committed
-```
+## 批次自动执行，不提交
 
-逐 Task 确认模式执行 `team-task-implement` 的完整“提交前确认”。批次自动执行模式使用本节的限定授权，不调用单任务的逐项确认；该 Task 达到 `committed` 后才继续下一个。两种模式都必须在暂存前审查实际 diff、核对验证证据和提交范围，不能提前暂存后续 Task 的变化。
+- 分支准备仅在批次启动时执行。进入目标分支后记录起始 HEAD、空暂存区以及已有可归因改动（包括未跟踪文件）。每项开始前核对同一分支、HEAD、暂存区和前项留下的差异；已核实的同批变更是下一项的工作基础。
+- 后续 Task 可依赖本次已展示队列中先完成的 `verified` Task，须核对其改动仍在当前工作区、验证证据仍有效。批次外依赖仍须 `committed`；单凭旧 Task 文件的 `verified` 标记不能放行。恢复时重新核对模式、队列、分支、HEAD 和差异归属，无法确认即暂停。
+- 每项独立验证本项增量并运行受影响的回归。相邻 Task 修改同一文件时，以本项开始前的文件内容或差异快照核对新增、改写和删除的部分，包含未跟踪文件。保留按 Task 区分的差异与验证记录，便于整批 review 和以后按 Task 拆分提交。
+- 通过后回写 `Status: verified`，Commit 保持 `Pending`。直接继续队列中的下一项，全程不执行 git add、git commit 或 stash。失败时保留已验证改动和当前现场，注明失败 Task 与未执行队列。
+- 批末核对累计改动与测试结果，确认 HEAD 与批次起点一致、暂存区为空。向用户展示逐项摘要、累计 diff、未跟踪文件及其内容，并停在 review。后续只有用户明确授权，才按确认的范围分别提交和登记实际 SHA。
 
 ## 批量质量合同
 
@@ -131,7 +128,7 @@ team-task-implement
 - 接口、参数、数据格式、配置项或命令行契约被替换时，在当前 Task 内修改或删除失效测试、fixture、Fake/Mock、快照和示例，不把旧测试留给未定义的后续清理 Task。
 - 旧契约测试只有具备明确兼容、迁移或动态外部输入拒绝依据时才能保留，并记录依据和移除条件。没有依据的旧参数检查使当前 Task 保持 `needs-changes`，不得进入提交确认。
 - 每个 Task 遵循 `team-task-implement` 的“真实依赖、Fake 与时间控制”和“E2E 优先与分级执行”：禁止 Mock，基础设施优先用真实实例，难以接入的外部系统才注入经过真实契约校验的 Fake，时间逻辑使用 fake timer，禁止固定 sleep。优先从用户入口验证可见结果，避免新增单元测试；E2E 不适合时先考虑契约或集成测试，仍有缺口才采用最少的单元测试并说明理由。
-- 每个 Task 提交前运行快速冒烟、新增或修改的测试、Task 定向测试和覆盖已完成 Task 的受影响回归测试；按本次改动及直接、间接依赖选测，不逐 Task 重跑全量。批次结束时核对累计改动的回归覆盖，补跑尚无有效证据的受影响测试；完整测试集按项目周期和发布规则运行。
+- 每个 Task 验证时运行快速冒烟、新增或修改的测试、Task 定向测试和覆盖已完成 Task 的受影响回归测试；按本次改动及直接、间接依赖选测，不逐 Task 重跑全量。批次结束时核对累计改动的回归覆盖，补跑尚无有效证据的受影响测试；完整测试集按项目周期和发布规则运行。
 - 每个 Task 的摘要分别列出新增、改写和删除的测试，以及保留兼容测试的依据。测试数量下降本身不是失败。
 - 如果旧测试清理无法与当前契约变更形成同一个可验证 commit，停止批次并返回 Task 拆解调整边界，不得用批量流程掩盖不完整契约。
 
@@ -146,8 +143,8 @@ team-task-implement
 7. 按顺序实现并验证当前 Task，完成测试契约审查，不暂存代码。
 8. 当前 Task 达到 `verified` 后检查修改文件、测试新增/改写/删除、保留兼容测试依据、实际 diff、拟提交范围、验证结果和残余风险。逐 Task 模式向用户展示并等待确认；自动模式记录摘要，按限定授权继续。
 9. 逐 Task 模式下，用户要求继续修改时修改并重新验证；用户选择查看或暂停时停止批次并保留当前改动与剩余队列。自动模式下，出现停止条件时停止，不把异常当作已授权变更。
-10. 按所选模式满足提交条件后，只暂存当前 Task 的代码、测试和必要配置，排除 `team-spec/` 与无关改动；复核暂存差异与已验证范围一致后创建一个本地 commit，记录 Task ID、SHA、测试和残余风险。
-11. 当前 Task 达到 `committed` 后继续下一个；任何失败立即停止，保留已完成 commits 和剩余队列。
+10. 按所选模式满足提交条件后（仅选项 1、2），只暂存当前 Task 的代码、测试和必要配置，排除 `team-spec/` 与无关改动；复核暂存差异与已验证范围一致后创建一个本地 commit，记录 Task ID、SHA、测试和残余风险。
+11. 当前 Task 达到 `committed` 后继续下一个（选项 1、2）；选项 3 按本批有效的 `verified` 继续；任何失败立即停止，保留已完成 commits 和剩余队列。
 12. 只有所有必需 Task 均 `committed` 时，才推荐 Spec 级 PR/MR。
 
 ## 逐 Task 提交确认
@@ -163,9 +160,9 @@ team-task-implement
 
 逐 Task 提交确认是代码交付控制点，不改变 Task 原有的 AFK/HITL 分类。
 
-## 批次自动执行
+## 批次自动执行并提交
 
-用户明确选择自动模式后，已展示的 Task 范围和提交模式构成本批次的本地 commit 授权。每个 Task 验证通过后，先保持代码未暂存，检查实际 diff、未跟踪文件、验证结果、测试契约与拟提交范围；只在变化均可归于当前 Task 且符合已展示验收范围时暂存。复核暂存差异与已检查、已验证的范围一致后提交，不逐项等待用户回复。任何验证后发生的代码、测试或配置变化都要重新验证并检查差异。
+用户明确选择选项 2 后，已展示的 Task 范围和提交模式构成本批次的本地 commit 授权。每个 Task 验证通过后，先保持代码未暂存，检查实际 diff、未跟踪文件、验证结果、测试契约与拟提交范围；只在变化均可归于当前 Task 且符合已展示验收范围时暂存。复核暂存差异与已检查、已验证的范围一致后提交，不逐项等待用户回复。任何验证后发生的代码、测试或配置变化都要重新验证并检查差异。
 
 不得因自动模式跳过 `team-task-verify`、合并多个 Task commit、扩大 Task 集合，或把 `team-spec/` 回写纳入代码 commit。出现 HITL、规格或设计决策、验收范围变化、无法归因的文件、验证失败、提交失败时立即停止；保留已完成 commits 和当前工作区现场，报告原因、暂存状态、可检查的 diff 和剩余队列，待用户处理后再恢复。批次结束时按 Task 汇总 commit SHA、主要 diff、测试变化、验证结果和残余风险。
 
@@ -186,12 +183,12 @@ team-task-implement
 
 ## 完成标准
 
-- 所有已处理 Task 都按所选模式完成提交控制，处于 `committed` 并记录唯一 SHA。
-- 每个已处理 Task 的测试集合反映提交后的当前契约，旧契约引用已删除或有明确兼容依据和移除条件。
+- 所有已处理 Task 都按所选模式完成提交控制，选项 1、2 为 `committed` 并记录唯一 SHA；选项 3 为 `verified` 且改动未暂存。
+- 每个已处理 Task 的测试集合反映实现后的当前契约，旧契约引用已删除或有明确兼容依据和移除条件。
 - 所有 commits 位于同一个 Spec 分支。
 - 未处理、跳过和阻塞 Task 有明确原因。
 - 没有 push、远端 Issue、PR 或 MR。
-- 仅在整个必需队列完成时推荐 `team-spec-create-pr-github` 或 `team-spec-create-mr-gitlab`。
+- 仅在所有必需 Task 均已提交时推荐 `team-spec-create-pr-github` 或 `team-spec-create-mr-gitlab`。
 
 ## 最终回复
 
@@ -199,7 +196,7 @@ team-task-implement
 
 - slug、共享分支和批量范围。
 - 本批次选择的提交模式。
-- 已完成 Task 与 commit SHA。
+- 逐项验证结果和实际 commit SHA（选项 3 标明未提交）。
 - 当前 Task 的提交控制结果；如果尚未提交，明确说明可检查的 diff、当前状态和恢复入口。
 - 失败、跳过、阻塞和剩余队列。
 - 测试的新增、改写和删除、保留兼容测试的依据，以及关键验证命令和结果。

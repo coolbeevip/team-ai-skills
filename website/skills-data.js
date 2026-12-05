@@ -261,8 +261,8 @@ window.SRT_SKILLS = Object.freeze([
     "name": "team-task-batch-implement",
     "category": "delivery",
     "description": {
-      "zh": "在同一 Spec 分支批量实现多个 Task，开始前选择逐项确认或限定范围内自动提交。",
-      "en": "Batch implement tasks on one shared spec branch with an upfront choice between per-task review and bounded automatic local commits."
+      "zh": "同一分支串行实现多个 Task，可逐项确认提交、自动提交或整批验证后留待审查。",
+      "en": "Batch implement tasks with per-task approval, automatic commits, or unstaged changes for batch review."
     },
     "triggers": [
       "批量实现 Task",

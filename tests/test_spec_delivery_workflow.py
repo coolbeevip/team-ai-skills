@@ -219,7 +219,11 @@ class SpecDeliveryWorkflowTests(unittest.TestCase):
         self.assertIn("## 逐 Task 提交确认", text)
         self.assertIn("一次确认只覆盖一个 Task 的当前实际 diff", text)
         self.assertIn("🔍 暂不提交，我要先查看 diff", text)
-        self.assertIn("## 批次自动执行", text)
+        self.assertIn("## 批次自动执行并提交", text)
+        self.assertIn("3. `批次自动执行，不提交`", text)
+        review_mode = text.split("## 批次自动执行，不提交", 1)[1].split("\n## ", 1)[0]
+        for requirement in ("本次已展示队列", "Status: verified", "Pending", "全程不执行 git add、git commit", "暂存区为空"):
+            self.assertIn(requirement, review_mode)
         self.assertIn("只指定模式或只说“批量实现”“全部完成”时", text)
         self.assertIn("展示确定范围并等待用户选择或确认", text)
         self.assertIn("复核暂存差异与已检查、已验证的范围一致后提交", text)
@@ -311,6 +315,26 @@ class SpecDeliveryWorkflowTests(unittest.TestCase):
             plan = json.loads(result.stdout)
             self.assertEqual(["T002"], [item["key"] for item in plan["queue"]])
             self.assertEqual(["T001"], [item["key"] for item in plan["skipped"]])
+
+    def test_batch_plans_selected_chain_without_treating_external_verified_as_committed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            create_workspace(root, [
+                ("T001", "Foundation", "verified", "Pending", "None"),
+                ("T002", "Feature", "draft", "Pending", "T001"),
+                ("T003", "Integration", "draft", "Pending", "T002"),
+                ("T004", "Independent change", "draft", "Pending", "None"),
+            ])
+            planner = ROOT / "skills/delivery/team-task-batch-implement/scripts/plan_task_batch.py"
+            args = ["--slug", SLUG, "--limit", "4", "--json"]
+            plan = json.loads(run(planner, *args, cwd=root).stdout)
+            queue = [item["key"] for item in plan["queue"]]
+            self.assertEqual(set(queue), {"T001", "T002", "T003", "T004"})
+            self.assertLess(queue.index("T001"), queue.index("T002"))
+            self.assertLess(queue.index("T002"), queue.index("T003"))
+            plan = json.loads(run(planner, *args, "--task", "T002", "--task", "T003", "--task", "T004", cwd=root).stdout)
+            self.assertEqual([item["key"] for item in plan["queue"]], ["T004"])
+            self.assertEqual({item["key"] for item in plan["blocked"]}, {"T002", "T003"})
 
     def test_github_issue_dry_run_aggregates_all_tasks(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

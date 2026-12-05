@@ -241,36 +241,35 @@ def plan_batch(tasks: list[Task], selected: set[str] | None, limit: int) -> dict
                 )
 
     blocked: list[dict[str, str | None]] = []
-    sortable = {
-        key: task for key, task in candidates.items() if not task.external_blockers
-    }
+    indegree = {key: 0 for key in candidates}
+    outgoing: dict[str, list[str]] = {key: [] for key in candidates}
     for task in candidates.values():
-        if task.external_blockers:
-            blocked.append(
-                summary(task, "blocked by " + ", ".join(task.external_blockers))
-            )
-
-    indegree = {key: 0 for key in sortable}
-    outgoing: dict[str, list[str]] = {key: [] for key in sortable}
-    for task in sortable.values():
         for dependency in task.dependencies:
-            if dependency in sortable:
+            if dependency in candidates:
                 indegree[task.key] += 1
                 outgoing[dependency].append(task.key)
 
     ready = deque(sorted(key for key, degree in indegree.items() if degree == 0))
     ordered: list[Task] = []
+    visited: set[str] = set()
     while ready:
         key = ready.popleft()
-        ordered.append(sortable[key])
+        task = candidates[key]
+        visited.add(key)
+        if task.external_blockers:
+            blocked.append(summary(task, "blocked by " + ", ".join(task.external_blockers)))
+        else:
+            ordered.append(task)
         for dependent in sorted(outgoing[key]):
+            if task.external_blockers:
+                candidates[dependent].external_blockers.append(key)
             indegree[dependent] -= 1
             if indegree[dependent] == 0:
                 ready.append(dependent)
 
-    cycle_keys = sorted(set(sortable) - {task.key for task in ordered})
+    cycle_keys = sorted(set(candidates) - visited)
     for key in cycle_keys:
-        blocked.append(summary(sortable[key], "cycle detected in Blocked by graph"))
+        blocked.append(summary(candidates[key], "cycle detected in Blocked by graph"))
 
     queue = ordered[: max(limit, 0)]
     return {

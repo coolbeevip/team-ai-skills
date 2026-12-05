@@ -121,7 +121,7 @@ Codex Harness 不在稳定主线内。只有当项目的工程入口、验证方
 
 - `team-prd-to-brief`：把结构化 PRD 转换为适合需求、研发和项目管理评审的简报。
 - `team-prd-to-tasks`：把 PRD 拆解为可独立实现、验证并形成一个逻辑 commit 的工程 Task。
-- `team-task-batch-implement`：在同一 Spec 分支按依赖顺序批量实现、验证并逐个提交多个 Task；开始前选择逐 Task 确认或限定范围内自动执行。
+- `team-task-batch-implement`：在同一 Spec 分支按依赖顺序批量实现和验证。可选逐项确认提交、自动逐项提交，或整批自动执行后保留未暂存改动供 review。
 - `team-task-implement`：围绕单个 Task 使用行为测试、TDD、现有代码复用和最小实现模式完成一个本地 commit。
 - `team-task-verify`：独立验证单个 Task 是否满足验收标准、PRD、风险和 commit 边界。
 - `team-spec-create-issue-github`：将完整 Spec 创建或同步为一个 GitHub Issue，Tasks 作为 checklist。
